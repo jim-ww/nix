@@ -18,7 +18,7 @@ in
 
   config = {
     user = "jim";
-    shell = "bash";
+    shell = "zsh";
     gitUsername = "jim-ww";
     gitEmail = "jim.w2610@proton.me";
     gpgKeyID = "84E78B81883125DEF4FFBD7735AE71B304C67013";

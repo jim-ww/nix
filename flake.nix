@@ -109,7 +109,7 @@
         ./modules/ollama.nix
         ./modules/podman.nix
         ./modules/rclone.nix
-        ./modules/bash.nix
+        ./modules/zsh.nix
         ./modules/nix.nix
         ./modules/wayland/dwl
         ./home.nix
