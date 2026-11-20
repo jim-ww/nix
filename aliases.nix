@@ -96,6 +96,7 @@ in
         gorelease = "GITHUB_TOKEN=$(sudo cat /run/secrets/gh-token) goreleaser release --clean";
         compress = ''sh -c 'd=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"); b=$(awk "BEGIN{print int(19*8192/$d-64)}"); ffmpeg -y -i "$1" -map 0:v:0 -c:v libx265 -b:v "$b"k -x265-params pass=1 -an -f null /dev/null && ffmpeg -i "$1" -map 0:v:0 -map 0:a:0 -c:v libx265 -b:v "$b"k -x265-params pass=2 -c:a libopus -b:a 64k "''${1%.*}_small.mkv"' _'';
         wormhole = "wormhole-william";
+        chat = "cd ~/Projects/chats && tns";
 
         # unclutter home dir
         wget = ''${lib.getExe pkgs.wget} --hsts-file="${dataHome}/wget-hsts"'';

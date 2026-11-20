@@ -9,8 +9,8 @@
       avatars_disabled = true;
       use_gpg = false;
       use_keyring = false;
-      # screen_recorder = "wf-recorder";
       debug = true;
+      link_previews = true;
     };
     accounts = [
       {

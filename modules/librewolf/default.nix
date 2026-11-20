@@ -17,8 +17,8 @@
         decentraleyes
         vim-vixen
         istilldontcareaboutcookies
+        yomitan # Japanese
         # proton-vpn
-        # yomitan # Japanese
         # disabled:
         #ipfs-companion
         # violentmonkey

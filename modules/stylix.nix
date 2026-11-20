@@ -35,16 +35,20 @@
       package = pkgs.cozette;
     };
     sansSerif = {
-      name = "DejaVu Sans";
-      package = pkgs.dejavu_fonts;
+      # name = "DejaVu Sans";
+      # package = pkgs.dejavu_fonts;
+      name = "Cozette";
+      package = pkgs.cozette;
     };
     serif = {
-      name = "DejaVu Serif";
-      package = pkgs.dejavu_fonts;
+      name = "Cozette";
+      package = pkgs.cozette;
+      # name = "DejaVu Serif";
+      # package = pkgs.dejavu_fonts;
     };
     emoji = {
-      package = pkgs.openmoji-black; # pkgs.noto-fonts-monochrome-emoji;
-      name = "OpenMoji Black"; # "Noto Emoji";
+      package = pkgs.noto-fonts-monochrome-emoji;
+      name = "Noto Emoji";
     };
     sizes = {
       applications = 16; # 18; # 16

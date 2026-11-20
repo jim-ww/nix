@@ -68,4 +68,8 @@ with pkgs;
   tailwindcss_4
   goose
   goreleaser
+
+  godot
+  tailcat
+  fluidsynth
 ]

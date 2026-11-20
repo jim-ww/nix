@@ -127,6 +127,7 @@
             file = ".claude.json";
             mode = "0600";
           }
+          ".config/alda/telemetry-status"
         ];
       };
     };
