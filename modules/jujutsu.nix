@@ -16,6 +16,7 @@
       };
       ui = {
         default-command = "status";
+        diff-editor = ":builtin";
         show-cryptographic-signatures = true;
       };
     };
