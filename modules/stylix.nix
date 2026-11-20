@@ -43,8 +43,8 @@
       package = pkgs.dejavu_fonts;
     };
     emoji = {
-      package = pkgs.noto-fonts-color-emoji;
-      name = "Noto Color Emoji";
+      package = pkgs.openmoji-black; # pkgs.noto-fonts-monochrome-emoji;
+      name = "OpenMoji Black"; # "Noto Emoji";
     };
     sizes = {
       applications = 16; # 18; # 16
