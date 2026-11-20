@@ -117,6 +117,7 @@
           ".local/share/pnpm"
           ".local/share/go"
           ".local/share/zoxide"
+          ".local/share/zsh"
           ".config/distrobox"
           ".claude"
           "Downloads"

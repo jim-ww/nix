@@ -10,7 +10,6 @@
     enableLsColors = false;
     promptInit = "";
   };
-  environment.pathsToLink = [ "/share/zsh" ];
   users.users.${config.user}.shell = pkgs.zsh;
 
   hm = { config, pkgs, ... }: {
@@ -51,7 +50,7 @@
         autoload -U compinit && compinit -C
         # compiled copy of the dump; zsh loads the .zwc automatically when it's newer
         [[ $ZDOTDIR/.zcompdump.zwc -nt $ZDOTDIR/.zcompdump ]] || zcompile $ZDOTDIR/.zcompdump
-        zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+        zstyle ':completion:*' matcher-list ''' 'm:{a-z}={A-Z}' 'l:|=* r:|=*'
         zstyle ':completion:*' menu select
       '';
 
