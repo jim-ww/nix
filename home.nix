@@ -36,6 +36,7 @@
         ./modules/kage.nix
         ./modules/imv.nix
         ./modules/mpv.nix
+        inputs.ttt.homeManagerModules.default
         ./modules/wayland
         inputs.kage.homeManagerModules.default
       ];

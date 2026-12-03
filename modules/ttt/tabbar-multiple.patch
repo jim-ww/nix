@@ -1,0 +1,28 @@
+diff -ru a/internal/config/settings.go b/internal/config/settings.go
+--- a/internal/config/settings.go	2026-12-04 00:14:59.602540572 +0100
++++ b/internal/config/settings.go	2026-12-04 00:14:59.633728252 +0100
+@@ -13,7 +13,7 @@
+ 
+ // Validated by normalizeSettings and used to populate the settings UI pickers.
+ var (
+-	TabBarStyles        = []string{"extended", "hidden", "auto-hide"}
++	TabBarStyles        = []string{"extended", "hidden", "auto-hide", "multiple"}
+ 	GutterStyles        = []string{"minimal", "compact", "extended"}
+ 	BorderStyles        = []string{"default", "theme", "rounded", "sharp", "double", "bold", "ascii", "none"}
+ 	DiffModes           = []string{"split", "unified"}
+diff -ru a/internal/ui/tabbar_style.go b/internal/ui/tabbar_style.go
+--- a/internal/ui/tabbar_style.go	2026-12-04 00:14:59.593985952 +0100
++++ b/internal/ui/tabbar_style.go	2026-12-04 00:14:59.633878901 +0100
+@@ -79,6 +79,12 @@
+ }
+ 
+ func (t *TabBarWidget) effectiveStyle() string {
++	if t.Style == "multiple" {
++		if len(t.Tabs) > 1 {
++			return "extended"
++		}
++		return "hidden"
++	}
+ 	if t.Style == "auto-hide" {
+ 		if t.autoHideExpanded {
+ 			return "extended"

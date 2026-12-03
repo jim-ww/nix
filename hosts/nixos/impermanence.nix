@@ -119,6 +119,7 @@
           ".local/share/zoxide"
           ".local/share/zsh"
           ".config/distrobox"
+          ".config/ttt"
           ".claude"
           "Downloads"
         ];

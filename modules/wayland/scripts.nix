@@ -407,22 +407,22 @@ rec {
   '';
 
   calculator = pkgs.writeShellScriptBin "wl-calculator" ''
-    history=""
-    while true; do
-      expr=$(printf '%s' "$history" | ${lib.getExe bemenuPatched} -p "calc:")
-      [ -n "$expr" ] || exit 0
+        history=""
+        while true; do
+          expr=$(printf '%s' "$history" | ${lib.getExe bemenuPatched} -p "calc:")
+          [ -n "$expr" ] || exit 0
 
-      if ! result=$(printf '%s\n' "$expr" | ${lib.getExe pkgs.bc} -lq 2>&1); then
-        history="$expr = error: $result
-$history"
-        continue
-      fi
-      [ -n "$result" ] || continue
+          if ! result=$(printf '%s\n' "$expr" | ${lib.getExe pkgs.bc} -lq 2>&1); then
+            history="$expr = error: $result
+    $history"
+            continue
+          fi
+          [ -n "$result" ] || continue
 
-      printf '%s' "$result" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
-      history="$expr = $result
-$history"
-    done
+          printf '%s' "$result" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
+          history="$expr = $result
+    $history"
+        done
   '';
 
   translator = pkgs.writeShellScriptBin "wl-translate" ''

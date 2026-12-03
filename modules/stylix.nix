@@ -51,9 +51,9 @@
       name = "Noto Emoji";
     };
     sizes = {
-      applications = 16; # 18; # 16
-      desktop = 16; # 18; # 12;
-      popups = 12;
+      applications = 18; # 16
+      desktop = 19; # 16; # 18; # 12;
+      popups = 15; # 12;
       terminal = 13; # 8; # 10;
     };
   };
