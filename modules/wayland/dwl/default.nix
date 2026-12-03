@@ -41,6 +41,7 @@ let
     kaomoji
     notes
     notesAll
+    projects
     launcher
     audioOutputSelect
     screenlock
@@ -246,12 +247,7 @@ let
         { MODKEY,       XKB_KEY_j,          spawn,            ${cCmd [ (lib.getExe kaomoji) ]} },
         { MODKEY,       XKB_KEY_x,          spawn,            ${cCmd notes} },
         { MODKEY|SHIFT, XKB_KEY_x,          spawn,            ${cCmd notesAll} },
-        { MODKEY,       XKB_KEY_d,          spawn,            ${
-          cCmd [
-            term
-            config.editor
-          ]
-        } },
+        { MODKEY,       XKB_KEY_d,          spawn,            ${cCmd projects} },
         { MODKEY,       XKB_KEY_z,          spawn,            ${
           cCmd [
             term

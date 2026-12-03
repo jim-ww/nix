@@ -77,6 +77,15 @@ rec {
     "cd ${documents} && exec ${editor} TODO.md"
   ];
 
+  projects = [
+    shell
+    "-c"
+    ''
+      dir=$(for d in ${home}/Projects/*/; do basename "$d"; done | ${lib.getExe bemenuPatched} -i -p projects) || exit 0
+      cd "${home}/Projects/$dir" && exec ${term} ${editor} .
+    ''
+  ];
+
   notesAll = [
     term
     "sh"

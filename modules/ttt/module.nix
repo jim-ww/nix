@@ -251,7 +251,6 @@ let
     theme = "stylix";
     vim.clipboard = true;
     autocomplete.debounce = 0;
-    welcome.showOnHome = true;
     editor = {
       autoClosing = {
         brackets = true;
