@@ -453,6 +453,7 @@ in
 
   environment.loginShellInit = ''
     if [[ "$(tty)" == /dev/tty1 ]]; then
+      [ -n "''${ZSH_VERSION-}" ] && setopt null_glob
       for f in /etc/profile.d/*.sh; do
         [ -e "$f" ] || continue
         . "$f"
