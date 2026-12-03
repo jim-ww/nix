@@ -19,10 +19,6 @@
       url = "github:mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixvim = {
-      url = "github:nix-community/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -120,10 +116,7 @@
         nur.modules.nixos.default
         stylix.nixosModules.stylix
         sops-nix.nixosModules.sops
-        inputs.nixvim.nixosModules.nixvim
-        ./modules/nixvim
         {
-          programs.nixvim.enable = true;
           # with stablePkgs;
           packages = map (n: inputs.${n}.packages.${system}.default) [
             "nihongo"
@@ -167,8 +160,6 @@
     in
     {
       packages.${system} = {
-        nvim = self.nixosConfigurations.nixos.config.programs.nixvim.build.package;
-        default = self.packages.${system}.nvim;
         iso = self.nixosConfigurations.iso.config.system.build.isoImage;
         iso-minimal = self.nixosConfigurations.iso-minimal.config.system.build.isoImage;
         boomer-iso = self.nixosConfigurations.boomer-iso.config.system.build.isoImage;
@@ -180,11 +171,6 @@
           usbOnly = true;
           symlinkDevice = true;
         };
-      };
-
-      apps.${system}.default = {
-        type = "app";
-        program = "${self.packages.${system}.nvim}/bin/nvim";
       };
 
       formatter.${system} = pkgs.nixfmt;

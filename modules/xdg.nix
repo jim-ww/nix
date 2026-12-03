@@ -20,10 +20,10 @@
         publicShare = "${config.home.homeDirectory}/Downloads";
       };
 
-      xdg.desktopEntries.nvim = {
-        name = "Neovim";
+      xdg.desktopEntries.editor = {
+        name = "Editor";
         genericName = "Text Editor";
-        exec = "foot nvim %F";
+        exec = "foot ${config.editor} %F";
         terminal = false;
         type = "Application";
         mimeType = [
@@ -57,8 +57,8 @@
         enable = true;
         defaultApplications =
           let
-            editor = "nvim.desktop";
-            code-editor = "nvim.desktop";
+            editor = "editor.desktop";
+            code-editor = "editor.desktop";
             fileManager = "lf.desktop";
             web-browser = "${config.browser}.desktop";
             video-player = "mpv.desktop";
