@@ -65,4 +65,26 @@ function M.select(items, opts)
 	return items[tonumber(out:match('\t(%d+)\n?$'))]
 end
 
+function M.view(text)
+	local win = vis.win
+	local lines = {}
+	for l in (text .. '\n'):gmatch('([^\n]*)\n') do
+		lines[#lines + 1] = l:match('^```') and ('\27[2m' .. l .. '\27[0m') or l
+	end
+	while #lines > 0 and lines[#lines] == '' do
+		lines[#lines] = nil
+	end
+	local width = math.min(win.width, 90)
+	local left = math.max(0, math.min(cursor_col(win), win.width - width))
+	local cmd = table.concat({
+		'fzf --ansi --layout=reverse --border=rounded --no-input --no-sort --no-scrollbar --disabled',
+		"--pointer=' ' --no-info --wrap",
+		'--height=' .. math.min(#lines + 2, 20),
+		'--margin=0,' .. math.max(0, win.width - left - width) .. ',0,' .. left,
+		'--bind=j:down,k:up,q:abort,enter:abort',
+	}, ' ')
+	vis:pipe(table.concat(lines, '\n'), cmd)
+	vis:redraw()
+end
+
 return M

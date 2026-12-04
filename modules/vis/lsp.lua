@@ -141,6 +141,23 @@ function L.code_action()
 	end
 end
 
+function L.hover()
+	local win = vis.win
+	local ok = L.request(win, 'hover', { position = L.position(win) }, function(result)
+		local c = result and result.contents
+		local text = type(c) == 'table' and (c.value or c[1] and (c[1].value or c[1])) or c
+		if type(text) ~= 'string' or text == '' then
+			return vis:info('no hover info')
+		end
+		menu.view(text)
+	end)
+	if not ok then
+		vis:info('no language server')
+	end
+end
+
+vis:unmap(M.NORMAL, 'K')
+vis:map(M.NORMAL, 'K', L.hover, 'hover docs')
 vis:map(M.NORMAL, 'gra', L.code_action, 'code actions')
 
 return L
