@@ -1,3 +1,6 @@
+local lspc = require('plugins/vis-lspc')
+local lsp = require('lsp')
+
 local M = {}
 
 local function sh(s)
@@ -16,7 +19,15 @@ local function sorted(path)
 		.. sh(path)
 end
 
+local function has_ls()
+	local ls = vis.win and lspc.get_running_ls(vis.win)
+	return ls and ls.initialized
+end
+
 local function go(path)
+	if has_ls() then
+		return 'gofumpt'
+	end
 	return 't=$(mktemp --suffix=.go -p '
 		.. sh(path:match('^(.*)/') or '.')
 		.. ' .vis-fmt-XXXXXX) || exit 1; trap \'rm -f "$t"\' EXIT; cat > "$t" && gopls -remote=auto imports -w "$t" && gofumpt < "$t"'
@@ -80,6 +91,25 @@ end
 vis.events.subscribe(vis.events.FILE_SAVE_PRE, function(file, path)
 	M.format(file, path)
 	return true
+end)
+
+local organizing = {}
+
+vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file, path)
+	local win = vis.win
+	if not path or not path:match('%.go$') or organizing[path] or not win or win.file ~= file or not has_ls() then
+		return
+	end
+	organizing[path] = true
+	local started = lsp.organize_imports(win, function()
+		if win.file == file and file.modified then
+			vis:command('w')
+		end
+		organizing[path] = nil
+	end)
+	if not started then
+		organizing[path] = nil
+	end
 end)
 
 vis:map(vis.modes.NORMAL, ' f', function()

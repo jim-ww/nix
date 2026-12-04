@@ -68,7 +68,20 @@ function L.request(win, method, params, on_response)
 	return ls
 end
 
-local function run_action(ls, win, action)
+local function run_action(ls, win, action, done)
+	done = done or function() end
+	if not action.edit and not action.command and action.data then
+		ls:call_method('codeAction/resolve', action, win, {
+			on_response = function(resolved)
+				if resolved and (resolved.edit or resolved.command) then
+					run_action(ls, win, resolved, done)
+				else
+					done()
+				end
+			end,
+		})
+		return
+	end
 	if action.edit then
 		lspc.apply_workspace_edit(action.edit)
 	end
@@ -77,8 +90,28 @@ local function run_action(ls, win, action)
 		ls:call_method('workspace/executeCommand', {
 			command = command.command,
 			arguments = command.arguments or L.EMPTY,
-		}, win, { on_response = function() end })
+		}, win, { on_response = done })
+	else
+		done()
 	end
+end
+
+function L.organize_imports(win, done)
+	local file = win.file
+	local last = #file.lines
+	local ls
+	ls = L.request(win, 'codeAction', {
+		range = { start = { line = 0, character = 0 }, ['end'] = { line = last, character = 0 } },
+		context = { diagnostics = L.EMPTY, only = { 'source.organizeImports' } },
+	}, function(result)
+		local action = result and result[1]
+		if action then
+			run_action(ls, win, action, done)
+		else
+			done()
+		end
+	end)
+	return ls ~= nil
 end
 
 function L.code_action()
@@ -125,16 +158,7 @@ function L.code_action()
 		if not choice then
 			return
 		end
-		local a = choice.action
-		if not a.edit and not a.command and a.data then
-			ls:call_method('codeAction/resolve', a, win, {
-				on_response = function(resolved)
-					run_action(ls, win, resolved or a)
-				end,
-			})
-		else
-			run_action(ls, win, a)
-		end
+		run_action(ls, win, choice.action)
 	end)
 	if not ls then
 		vis:info('no language server')
