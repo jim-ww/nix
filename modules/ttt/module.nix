@@ -14,6 +14,7 @@ let
       ./explorer-toggle-hidden.patch
       ./editor-focus-fallback.patch
       ./single-panel-borderless.patch
+      ./clipboard-async.patch
     ];
   });
 
