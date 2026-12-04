@@ -1,0 +1,27 @@
+diff -ru a/internal/app/explorer.go b/internal/app/explorer.go
+--- a/internal/app/explorer.go	2026-12-04 15:26:45.933539773 +0100
++++ b/internal/app/explorer.go	2026-12-04 15:26:55.081922375 +0100
+@@ -75,12 +75,20 @@
+ 		},
+ 		OnKey: func(ev *tcell.EventKey, _ *widgets.TreeNode) bool {
+ 			switch term.KeyRune(ev) {
+-			case 'r', 'R':
++			case 'R':
+ 				n.Reload()
+ 				return true
+-			case 'H':
++			}
++			actions := map[rune]string{
++				'H': "options.toggleExplorerShowHiddenFiles",
++				'a': "explorer.newFile",
++				'A': "explorer.newFolder",
++				'r': "explorer.rename",
++				'd': "explorer.delete",
++			}
++			if id, ok := actions[term.KeyRune(ev)]; ok {
+ 				if n.OnAction != nil {
+-					n.OnAction("options.toggleExplorerShowHiddenFiles")
++					n.OnAction(id)
+ 				}
+ 				return true
+ 			}

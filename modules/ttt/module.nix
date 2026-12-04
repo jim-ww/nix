@@ -12,6 +12,7 @@ let
     patches = (old.patches or [ ]) ++ [
       ./tabbar-multiple.patch
       ./explorer-toggle-hidden.patch
+      ./explorer-file-ops.patch
       ./editor-focus-fallback.patch
       ./single-panel-borderless.patch
       ./clipboard-async.patch
@@ -91,7 +92,7 @@ let
     ]
     [
       "sidebar"
-      "j/k move, l or Enter open, h collapse, H hidden files"
+      "j/k move, l/Enter open, h collapse, H hidden, a/A new file/dir, r rename, d delete, R reload"
     ]
     [
       "gt / gT"
