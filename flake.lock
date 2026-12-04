@@ -1122,6 +1122,9 @@
       }
     },
     "vis": {
+      "inputs": {
+        "vis-lspc": "vis-lspc"
+      },
       "locked": {
         "path": "./modules/vis",
         "type": "path"
@@ -1131,6 +1134,22 @@
         "type": "path"
       },
       "parent": []
+    },
+    "vis-lspc": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1784109992,
+        "narHash": "sha256-lA9ZzYeq7td5x5mBE8hCc7xzbRNMl8slm0H4o1P9dlc=",
+        "owner": "muhq",
+        "repo": "vis-lspc",
+        "rev": "9d0f7a0b82b1983b44636259733d6d2c39497315",
+        "type": "gitlab"
+      },
+      "original": {
+        "owner": "muhq",
+        "repo": "vis-lspc",
+        "type": "gitlab"
+      }
     }
   },
   "root": "root",
