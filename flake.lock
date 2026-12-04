@@ -1123,7 +1123,10 @@
     },
     "vis": {
       "inputs": {
-        "vis-lspc": "vis-lspc"
+        "vis-commentary": "vis-commentary",
+        "vis-lspc": "vis-lspc",
+        "vis-pairs": "vis-pairs",
+        "vis-surround": "vis-surround"
       },
       "locked": {
         "path": "./modules/vis",
@@ -1134,6 +1137,22 @@
         "type": "path"
       },
       "parent": []
+    },
+    "vis-commentary": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1737822812,
+        "narHash": "sha256-ZsbCC4O/UOpfYm2mh4VqJXIUDGwfvFMJXl9sgENWNok=",
+        "owner": "lutobler",
+        "repo": "vis-commentary",
+        "rev": "0e06ed8212c12c6651cb078b822390094b396f08",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lutobler",
+        "repo": "vis-commentary",
+        "type": "github"
+      }
     },
     "vis-lspc": {
       "flake": false,
@@ -1149,6 +1168,38 @@
         "owner": "muhq",
         "repo": "vis-lspc",
         "type": "gitlab"
+      }
+    },
+    "vis-pairs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780172536,
+        "narHash": "sha256-t6JH/YsviBrplQNJbn+WViFKgKcuGNiHj4KJS3aR9sM=",
+        "ref": "refs/heads/master",
+        "rev": "65ed82e4f3bae6980f98c7247c3129f70fc8e22f",
+        "revCount": 87,
+        "type": "git",
+        "url": "https://repo.or.cz/vis-pairs.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://repo.or.cz/vis-pairs.git"
+      }
+    },
+    "vis-surround": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1744196805,
+        "narHash": "sha256-ItNa1Uyr4x0KZi5By603klbaybHOWWMUWSMcMoNC084=",
+        "ref": "refs/heads/master",
+        "rev": "49674c957d9af22f4fbbe118d388bd3c81372a04",
+        "revCount": 2,
+        "type": "git",
+        "url": "https://repo.or.cz/vis-surround.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://repo.or.cz/vis-surround.git"
       }
     }
   },

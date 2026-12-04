@@ -1,4 +1,10 @@
-{ vis-lspc }:
+{
+  vis-lspc,
+  vis-pairs,
+  vis-surround,
+  vis-commentary,
+  ...
+}:
 {
   pkgs,
   lib,
@@ -67,6 +73,9 @@ in
     "vis/lsp.lua".source = ./lsp.lua;
     "vis/fmt.lua".source = ./fmt.lua;
     "vis/plugins/vis-lspc".source = lspc;
+    "vis/vis-pairs".source = vis-pairs;
+    "vis/vis-surround".source = vis-surround;
+    "vis/vis-commentary".source = vis-commentary;
     "vis/themes/stylix.lua".source = ./themes/stylix.lua;
     "vis/colors.lua".text = "return ${lib.generators.toLua { } colors}";
   };
