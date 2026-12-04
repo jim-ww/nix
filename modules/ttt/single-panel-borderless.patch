@@ -1,0 +1,61 @@
+diff -ru a/internal/ui/split_panel.go b/internal/ui/split_panel.go
+--- a/internal/ui/split_panel.go	2026-12-04 14:32:01.393046693 +0100
++++ b/internal/ui/split_panel.go	2026-12-04 14:35:19.842628149 +0100
+@@ -70,7 +70,7 @@
+ 		if s.capturedChild == s.Left {
+ 			s.capturedChild = nil
+ 		}
+-		s.renderSinglePanel(surface, w, h, b, bs)
++		s.renderSinglePanel(surface)
+ 		return
+ 	}
+ 
+@@ -148,31 +148,11 @@
+ 	s.renderRightBorderJunction(surface, r, w, h, b, bs)
+ }
+ 
+-func (s *SplitPanelWidget) renderSinglePanel(surface Surface, w, h int, b term.BorderSet, bs term.Style) {
+-	r := s.GetRect()
+-
+-	// Bottom border
+-	surface.SetCell(0, h-1, term.Cell{Ch: b.BottomLeft, Style: bs})
+-	for x := 1; x < w-1; x++ {
+-		surface.SetCell(x, h-1, term.Cell{Ch: b.Horizontal, Style: bs})
++func (s *SplitPanelWidget) renderSinglePanel(surface Surface) {
++	if s.Right != nil {
++		s.Right.SetRect(s.GetRect())
++		s.Right.Render(surface)
+ 	}
+-	surface.SetCell(w-1, h-1, term.Cell{Ch: b.BottomRight, Style: bs})
+-
+-	// Content — no top border, inside side borders, above bottom border
+-	cw := w - 2
+-	ch := h - 1
+-	if s.Right != nil && cw > 0 && ch > 0 {
+-		s.Right.SetRect(Rect{X: r.X + 1, Y: r.Y, W: cw, H: ch})
+-		sub := surface.Sub(Rect{X: 1, Y: 0, W: cw, H: ch})
+-		s.Right.Render(sub)
+-		s.renderBottomJunction(surface, r.X, w, h, b, bs)
+-	}
+-
+-	leftStart, leftCorner := s.leftBorder()
+-	renderSideBorder(surface, 0, h, leftStart, leftCorner, b.TopLeft, b, bs)
+-	rightStart, rightCorner := s.rightBorder()
+-	renderSideBorder(surface, w-1, h, rightStart, rightCorner, b.TopRight, b, bs)
+-	s.renderRightBorderJunction(surface, r, w, h, b, bs)
+ }
+ 
+ func renderSideBorder(surface Surface, x, h, start int, corner bool, top rune, b term.BorderSet, bs term.Style) {
+diff -ru a/internal/ui/tabbar_style.go b/internal/ui/tabbar_style.go
+--- a/internal/ui/tabbar_style.go	2026-12-04 14:33:54.550842967 +0100
++++ b/internal/ui/tabbar_style.go	2026-12-04 14:33:54.580696047 +0100
+@@ -97,6 +97,9 @@
+ func (t *TabBarWidget) Height() int {
+ 	switch t.effectiveStyle() {
+ 	case "hidden":
++		if t.Style == "multiple" {
++			return 0
++		}
+ 		return 1
+ 	default:
+ 		return 3

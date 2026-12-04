@@ -13,6 +13,7 @@ let
       ./tabbar-multiple.patch
       ./explorer-toggle-hidden.patch
       ./editor-focus-fallback.patch
+      ./single-panel-borderless.patch
     ];
   });
 
