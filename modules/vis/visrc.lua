@@ -3,6 +3,7 @@ require('vis')
 local M = vis.modes
 local pick = require('pick')
 require('lsp')
+require('diag')
 require('fmt')
 require('vis-pairs')
 require('vis-surround')

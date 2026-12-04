@@ -1,17 +1,20 @@
-local c = require('colors')
 local lspc = require('plugins/vis-lspc')
+local menu = require('menu')
 local M = vis.modes
+local L = {}
+
+L.EMPTY = {}
+local encode = lspc.json.encode
+lspc.json.encode = function(obj, as_key)
+	if obj == L.EMPTY then
+		return '[]'
+	end
+	return encode(obj, as_key)
+end
 
 lspc.menu_cmd = 'fzf'
 lspc.message_level = 2
 lspc.autoconfirm_edits = true
-lspc.highlight_diagnostics = 'range'
-lspc.diagnostic_styles = {
-	error = 'underlined,fore:' .. c.base08,
-	warning = 'underlined,fore:' .. c.base0A,
-	information = 'underlined,fore:' .. c.base0C,
-	hint = 'underlined,fore:' .. c.base0C,
-}
 lspc.universal_root_globs = { '.git' }
 lspc.fallback_dirname_as_root = true
 
@@ -33,7 +36,7 @@ lspc.ls_map = {
 	json = { name = 'json', cmd = 'vscode-json-language-server --stdio' },
 }
 
-for _, key in ipairs({ 'gr', 'gi', ' D', ' e', ' n', ' N', ' o', '<F2>', '<F3>', '<C-K>' }) do
+for _, key in ipairs({ 'gr', 'gi', ' D', ' e', ' n', ' N', ' o', '<F2>', '<F3>', '<C-K>', ']d', '[d', ' q' }) do
 	vis:unmap(M.NORMAL, key)
 end
 
@@ -50,6 +53,94 @@ vis:map(M.NORMAL, 'grD', cmd('lspc-declaration'), 'declaration')
 vis:map(M.NORMAL, 'grt', cmd('lspc-typeDefinition'), 'type definition')
 vis:map(M.NORMAL, 'grn', ':lspc-rename ', 'rename')
 vis:map(M.NORMAL, 'gO', cmd('lspc-navigate-symbols'), 'document symbols')
-vis:map(M.NORMAL, ']d', cmd('lspc-next-diagnostic'), 'next diagnostic')
-vis:map(M.NORMAL, '[d', cmd('lspc-prev-diagnostic'), 'previous diagnostic')
-vis:map(M.NORMAL, ' q', cmd('lspc-show-diagnostics'), 'line diagnostics')
+
+function L.position(win)
+	return { line = win.selection.line - 1, character = win.selection.col - 1 }
+end
+
+function L.request(win, method, params, on_response)
+	local ls = win.file.path and lspc.get_running_ls(win)
+	if not ls or not ls.initialized then
+		return nil
+	end
+	params.textDocument = { uri = lspc.path_to_uri(win.file.path) }
+	ls:call_text_document_method(method, params, win, { on_response = on_response })
+	return ls
+end
+
+local function run_action(ls, win, action)
+	if action.edit then
+		lspc.apply_workspace_edit(action.edit)
+	end
+	local command = type(action.command) == 'table' and action.command or (type(action.command) == 'string' and action)
+	if command then
+		ls:call_method('workspace/executeCommand', {
+			command = command.command,
+			arguments = command.arguments or L.EMPTY,
+		}, win, { on_response = function() end })
+	end
+end
+
+function L.code_action()
+	local diag = require('diag')
+	local win = vis.win
+	local diagnostics = {}
+	for _, d in ipairs(diag.at_line(win, win.selection.line)) do
+		if d.lsp then
+			local l = d.lsp
+			diagnostics[#diagnostics + 1] = {
+				range = l.range,
+				severity = l.severity,
+				code = l.code,
+				source = l.source,
+				message = l.message,
+				data = l.data,
+			}
+		end
+	end
+	local pos = L.position(win)
+	local ls
+	ls = L.request(win, 'codeAction', {
+		range = { start = pos, ['end'] = pos },
+		context = { diagnostics = #diagnostics > 0 and diagnostics or L.EMPTY },
+	}, function(result, err)
+		if err or not result or #result == 0 then
+			return vis:info(err and err.message or 'no code actions')
+		end
+		local rank = { quickfix = 1, refactor = 2, source = 3 }
+		local function r(a)
+			return rank[(a.kind or ''):match('^[^.]*')] or 4
+		end
+		for i, a in ipairs(result) do
+			a.i = i
+		end
+		table.sort(result, function(x, y)
+			return r(x) < r(y) or (r(x) == r(y) and x.i < y.i)
+		end)
+		local items = {}
+		for i, a in ipairs(result) do
+			items[i] = { text = a.title .. (a.kind and ('  \27[2m' .. a.kind .. '\27[0m') or ''), action = a }
+		end
+		local choice = menu.select(items, { width = 70 })
+		if not choice then
+			return
+		end
+		local a = choice.action
+		if not a.edit and not a.command and a.data then
+			ls:call_method('codeAction/resolve', a, win, {
+				on_response = function(resolved)
+					run_action(ls, win, resolved or a)
+				end,
+			})
+		else
+			run_action(ls, win, a)
+		end
+	end)
+	if not ls then
+		vis:info('no language server')
+	end
+end
+
+vis:map(M.NORMAL, 'gra', L.code_action, 'code actions')
+
+return L

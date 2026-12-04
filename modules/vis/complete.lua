@@ -1,5 +1,6 @@
 local lspc = require('plugins/vis-lspc')
 local menu = require('menu')
+local lsp = require('lsp')
 
 local M = {}
 
@@ -17,20 +18,6 @@ end
 
 local function strip_snippet(text)
 	return (text:gsub('%${%d+:([^}]*)}', '%1'):gsub('%$%d+', ''):gsub('%${%d+}', ''))
-end
-
-function M.position(win)
-	return { line = win.selection.line - 1, character = win.selection.col - 1 }
-end
-
-function M.request(win, method, params, on_response)
-	local ls = win.file.path and lspc.get_running_ls(win)
-	if not ls or not ls.initialized then
-		return false
-	end
-	params.textDocument = { uri = lspc.path_to_uri(win.file.path) }
-	ls:call_text_document_method(method, params, win, { on_response = on_response })
-	return ls
 end
 
 local function prefix_start(win)
@@ -89,7 +76,7 @@ end
 
 function M.complete(manual)
 	local win = vis.win
-	local ok = M.request(win, 'completion', { position = M.position(win) }, function(result, err)
+	local ok = lsp.request(win, 'completion', { position = lsp.position(win) }, function(result, err)
 		if err then
 			return vis:info('completion: ' .. (err.message or 'error'))
 		end
@@ -104,7 +91,7 @@ end
 
 function M.signature()
 	local win = vis.win
-	M.request(win, 'signatureHelp', { position = M.position(win) }, function(result)
+	lsp.request(win, 'signatureHelp', { position = lsp.position(win) }, function(result)
 		local sigs = result and result.signatures
 		if sigs and #sigs > 0 then
 			local sig = sigs[(result.activeSignature or 0) + 1] or sigs[1]
