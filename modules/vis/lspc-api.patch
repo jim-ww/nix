@@ -23,17 +23,20 @@
    local err = method_response.error
    if err then
      local err_msg = err.message
-@@ -1094,6 +1097,9 @@
+@@ -1094,6 +1097,12 @@
    local response = {id = method_call.id}
    if method == 'workspace/configuration' then
      lspc_handle_workspace_configuration_call(self, method_call.params, response)
 +  elseif method == 'workspace/applyEdit' then
 +    vis_apply_workspaceEdit(nil, nil, method_call.params.edit)
 +    response.result = {applied = true}
++  elseif method == 'client/registerCapability' or method == 'client/unregisterCapability' or
++      method == 'window/workDoneProgress/create' then
++    response.result = lspc.json.null
    else
      lspc:log('Unknown method call ' .. method)
      response['error'] = {
-@@ -2133,5 +2139,12 @@
+@@ -2133,5 +2142,12 @@
  util.register_lspc_option('diagnostic-style-hint', 'string', 'Style for diagnostic hints',
                            diagnostic_styles_set, diagnostic_styles_get)
  
@@ -46,3 +49,14 @@
 +
  dofile(source_path .. 'bindings.lua')
  return lspc
+--- a/util.lua
++++ b/util.lua
+@@ -261,7 +261,7 @@
+   local positions = {}
+   if file.offset_from_line_column then
+     for _, sel in ipairs(sorted_selections) do
+-      table.insert(positions, file:offset_from_line_column(sel.line, sel.col))
++      table.insert(positions, (file:offset_from_line_column(sel.line, sel.col)) or file.size)
+     end
+     return positions
+   end
