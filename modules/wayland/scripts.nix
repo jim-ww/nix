@@ -82,7 +82,9 @@ rec {
     "-c"
     ''
       dir=$(for d in ${home}/Projects/*/; do basename "$d"; done | ${lib.getExe bemenuPatched} -i -p projects) || exit 0
-      cd "${home}/Projects/$dir" && exec ${term} ${editor} .
+      cd "${home}/Projects/$dir" || exit 1
+      tmux has-session -t "=$dir" 2>/dev/null && exec ${term} tmux attach -t "=$dir"
+      exec ${term} tmux new-session -s "$dir" -n edit "${editor} ." \; new-window -n claude "bwrap-cwd claude"
     ''
   ];
 
