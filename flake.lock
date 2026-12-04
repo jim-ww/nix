@@ -776,7 +776,8 @@
         "sops-nix": "sops-nix",
         "stylix": "stylix",
         "todo": "todo",
-        "ttt": "ttt"
+        "ttt": "ttt",
+        "vis": "vis"
       }
     },
     "sops-nix": {
@@ -1119,6 +1120,17 @@
         "repo": "ttt",
         "type": "github"
       }
+    },
+    "vis": {
+      "locked": {
+        "path": "./modules/vis",
+        "type": "path"
+      },
+      "original": {
+        "path": "./modules/vis",
+        "type": "path"
+      },
+      "parent": []
     }
   },
   "root": "root",

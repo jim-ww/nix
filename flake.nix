@@ -28,6 +28,7 @@
       url = "path:./modules/ttt";
       inputs.ttt.inputs.nixpkgs.follows = "nixpkgs";
     };
+    vis.url = "path:./modules/vis";
     nihongo = {
       url = "github:jim-ww/nihongo";
       inputs.nixpkgs.follows = "nixpkgs";

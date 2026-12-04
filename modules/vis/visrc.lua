@@ -1,0 +1,41 @@
+require('vis')
+
+local M = vis.modes
+
+local ft = vis.ftdetect
+ft.filetypes.markdown = { name = { '%.md%.age$' } }
+ft.extensions.svelte = 'html'
+ft.extensions.tmpl = 'html'
+ft.extensions.gohtml = 'html'
+ft.extensions.templ = 'go'
+
+vis.events.subscribe(vis.events.INIT, function()
+	vis:command('set theme stylix')
+	vis:command('set autoindent on')
+	vis:command('set ignorecase on')
+	vis:command('set escdelay 10')
+
+	local clip = {
+		y = 'vis-operator-yank',
+		d = 'vis-operator-delete',
+		p = 'vis-put-after',
+		P = 'vis-put-before',
+	}
+	for _, mode in ipairs({ M.NORMAL, M.VISUAL, M.VISUAL_LINE }) do
+		for k, action in pairs(clip) do
+			vis:map(mode, k, '"+<' .. action .. '>')
+		end
+	end
+	vis:map(M.NORMAL, 'x', '"+<vis-delete-char-next>')
+
+	vis:map(M.NORMAL, '<C-j>', '<C-w>j', 'next window')
+	vis:map(M.NORMAL, '<C-k>', '<C-w>k', 'previous window')
+	vis:map(M.NORMAL, ' ?', ':help<Enter>', 'help')
+end)
+
+vis.events.subscribe(vis.events.WIN_OPEN, function()
+	vis:command('set numbers on')
+	vis:command('set relativenumbers on')
+	vis:command('set cursorline on')
+	vis:command('set showtabs on')
+end)
