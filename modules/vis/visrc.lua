@@ -12,6 +12,7 @@ require('vis-commentary')
 require('git')
 require('complete')
 require('hints')
+require('delve')
 
 local ft = vis.ftdetect
 ft.filetypes.markdown = { name = { '%.md%.age$' } }
