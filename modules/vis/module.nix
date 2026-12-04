@@ -30,6 +30,7 @@ let
     stylua
     ruff
     biome
+    golangci-lint
   ];
 
   biomeSortClasses = pkgs.writeTextDir "biome.jsonc" (
@@ -79,6 +80,7 @@ in
     "vis/git.lua".source = ./git.lua;
     "vis/menu.lua".source = ./menu.lua;
     "vis/diag.lua".source = ./diag.lua;
+    "vis/lint.lua".source = ./lint.lua;
     "vis/complete.lua".source = ./complete.lua;
     "vis/plugins/vis-lspc".source = lspc;
     "vis/vis-pairs".source = vis-pairs;
