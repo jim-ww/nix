@@ -41,7 +41,10 @@ let
   lspc = pkgs.applyPatches {
     name = "vis-lspc";
     src = vis-lspc;
-    patches = [ ./lspc-config-null.patch ];
+    patches = [
+      ./lspc-config-null.patch
+      ./lspc-api.patch
+    ];
   };
 
   visPkg = pkgs.vis.overrideAttrs (old: {

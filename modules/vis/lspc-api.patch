@@ -1,0 +1,37 @@
+--- a/init.lua
++++ b/init.lua
+@@ -1007,6 +1007,11 @@
+ 
+   local method = req.method
+ 
++  if type(req.ctx) == 'table' and req.ctx.on_response then
++    req.ctx.on_response(method_response.result, method_response.error)
++    return
++  end
++
+   local err = method_response.error
+   if err then
+     local err_msg = err.message
+@@ -1094,6 +1099,9 @@
+   local response = {id = method_call.id}
+   if method == 'workspace/configuration' then
+     lspc_handle_workspace_configuration_call(self, method_call.params, response)
++  elseif method == 'workspace/applyEdit' then
++    vis_apply_workspaceEdit(nil, nil, method_call.params.edit)
++    response.result = {applied = true}
+   else
+     lspc:log('Unknown method call ' .. method)
+     response['error'] = {
+@@ -2133,5 +2141,12 @@
+ util.register_lspc_option('diagnostic-style-hint', 'string', 'Style for diagnostic hints',
+                           diagnostic_styles_set, diagnostic_styles_get)
+ 
++lspc.apply_text_edits = vis_apply_textEdits
++lspc.apply_workspace_edit = function(edit)
++  vis_apply_workspaceEdit(nil, nil, edit)
++end
++lspc.lsp_range_to_vis_range = lsp_range_to_vis_range
++lspc.path_to_uri = path_to_uri
++
+ dofile(source_path .. 'bindings.lua')
+ return lspc
