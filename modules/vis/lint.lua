@@ -1,4 +1,5 @@
 local diag = require('diag')
+local lspc = require('plugins/vis-lspc')
 
 local M = {}
 
@@ -24,10 +25,25 @@ local function golangci(path)
 	}
 end
 
-local function biome(path)
+local tmp_seq = 0
+
+local function biome(path, file)
+	local target = path
+	if file then
+		tmp_seq = tmp_seq + 1
+		local dir, ext = path:match('^(.*)/'), path:match('%.([^./]+)$')
+		target = dir .. '/.vis-lint-' .. tmp_seq .. '.' .. ext
+		local f = io.open(target, 'w')
+		if not f then
+			return nil
+		end
+		f:write(file:content(0, file.size))
+		f:close()
+	end
 	return {
 		key = 'biome:' .. path,
-		cmd = 'biome lint --reporter=github ' .. sh(path) .. ' 2>/dev/null',
+		cmd = 'biome lint --reporter=github ' .. sh(target) .. ' 2>/dev/null'
+			.. (file and ('; rm -f ' .. sh(target)) or ''),
 		owns = function(p)
 			return p == path
 		end,
@@ -35,7 +51,7 @@ local function biome(path)
 			local kind, rule, file, l, el, col, ec, msg =
 				line:match('^::(%w+) title=([^,]+),file=(.-),line=(%d+),endLine=(%d+),col=(%d+),endColumn=(%d+)::(.*)$')
 			if file then
-				return file, {
+				return (file == target and path or file), {
 					line = tonumber(l),
 					col = tonumber(col),
 					end_line = tonumber(el),
@@ -62,13 +78,16 @@ M.by_ext = {
 
 local running, latest, seq = {}, {}, 0
 
-function M.run(file)
+function M.run(file, live)
 	local path = file.path
 	local linter = path and M.by_ext[path:match('%.([^./]+)$') or '']
-	if not linter then
+	if not linter or (live and linter ~= biome) then
 		return
 	end
-	local job = linter(path)
+	local job = linter(path, live and file or nil)
+	if not job then
+		return
+	end
 	local prev = latest[job.key] and running[latest[job.key]]
 	if prev then
 		prev.fd:close()
@@ -110,6 +129,74 @@ vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, event, _, msg)
 		end
 	end
 	vis:redraw()
+end)
+
+local gen, timer, timer_gen, timer_name, sizes = 0, nil, 0, nil, {}
+
+local function flush()
+	local win = vis.win
+	local file = win and win.file
+	if not file or not file.path then
+		return
+	end
+	local ls = lspc.get_running_ls(win)
+	if ls and ls.initialized and lspc.open_files[file.path] then
+		ls:send_did_change(file)
+		ls:request_diagnostics(win)
+	end
+	M.run(file, true)
+end
+
+local function arm()
+	timer_gen = gen
+	seq = seq + 1
+	timer_name = 'lint-timer:' .. seq
+	timer = vis:communicate(timer_name, 'sleep 0.3')
+end
+
+local function changed()
+	gen = gen + 1
+	if not timer then
+		arm()
+	end
+end
+
+vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, event)
+	if name ~= timer_name or (event ~= 'EXIT' and event ~= 'SIGNAL') then
+		return
+	end
+	timer = nil
+	if timer_gen ~= gen then
+		arm()
+	else
+		flush()
+	end
+end)
+
+vis.events.subscribe(vis.events.INPUT, function()
+	local win = vis.win
+	local path = win.file.path
+	local list = path and diag.lint[path]
+	if list then
+		local line = win.selection.line
+		for i = #list, 1, -1 do
+			if list[i].line == line then
+				table.remove(list, i)
+			end
+		end
+	end
+	changed()
+end)
+
+vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function(win)
+	local file = win.file
+	if file.path and sizes[file.path] ~= file.size then
+		local first = sizes[file.path] == nil
+		sizes[file.path] = file.size
+		if not first then
+			changed()
+		end
+	end
 end)
 
 vis.events.subscribe(vis.events.WIN_OPEN, function(win)
