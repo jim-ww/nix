@@ -63,6 +63,7 @@ let
     (map' "<leader>o" "sidebar.outline" "outline")
     (map' "<leader>b" "sidebar.toggle" "toggle sidebar")
     (map' "<leader>t" "terminal.toggle" "toggle terminal")
+    (map' "<C-Space>" "terminal.toggle" "toggle terminal (ctrl+`)")
     (map' "<leader>x" "tab.close" "close tab")
     (map' "<leader>u" "tab.reopenClosed" "reopen closed tab")
     (map' "<Tab>" "tab.next" "next tab")
@@ -126,6 +127,9 @@ let
     			return false
     		end
     		local tok = token_of(ev)
+    		if (ev.rune == " " or ev.rune == "`") and ev.mod and ev.mod:find("ctrl", 1, true) then
+    			tok = "ctrl-space"
+    		end
     		local text = line_count() > 0
     		if #buf == 0 then
     			if not text then
@@ -352,6 +356,10 @@ let
     "debug.stepOut" = "f3";
     "editor.rename" = "";
     "editor.focus" = "ctrl+l";
+    "terminal.toggle" = [
+      "ctrl+t"
+      "ctrl+`"
+    ];
     "editor.goToImplementation" = "shift+f12";
     "editor.formatDocument" = "";
     "editor.formatExternal" = "";
