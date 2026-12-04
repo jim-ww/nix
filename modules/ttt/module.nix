@@ -12,6 +12,7 @@ let
     patches = (old.patches or [ ]) ++ [
       ./tabbar-multiple.patch
       ./explorer-toggle-hidden.patch
+      ./editor-focus-fallback.patch
     ];
   });
 
@@ -66,14 +67,8 @@ let
     (map' "<Tab>" "tab.next" "next tab")
     (map' "<S-Tab>" "tab.prev" "previous tab")
     (map' "\\" "sidebar.explorer" "file explorer")
-    (map' "<C-h>" [
-      "focus.editorLeft"
-      "sidebar.focus"
-    ] "focus left pane / sidebar")
-    (map' "<C-j>" [
-      "focus.editorDown"
-      "panel.focus"
-    ] "focus pane below / bottom panel")
+    (map' "<C-h>" "focus.editorLeft" "focus left pane / file tree")
+    (map' "<C-j>" "focus.editorDown" "focus pane below / bottom panel")
     (map' "<C-k>" "focus.editorUp" "focus pane above")
     (map' "<C-l>" "focus.editorRight" "focus right pane")
     (map' "grr" "editor.findReferences" "references")
