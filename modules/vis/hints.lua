@@ -99,7 +99,7 @@ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function(win)
 	end
 end)
 
-vis:map(vis.modes.NORMAL, ' th', function()
+vis:map(vis.modes.NORMAL, ' ih', function()
 	M.enabled = not M.enabled
 	requested = {}
 	if M.enabled then
