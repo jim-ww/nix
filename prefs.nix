@@ -26,7 +26,7 @@ in
     wallpaper.command = "swaybg -i $NH_FLAKE/wallpaper -m fill & disown";
     flakeDir = "${home}/Projects/nix";
     musicDir = "${home}/Music";
-    editor = "ttt";
+    editor = "vis";
     browser = "librewolf";
     music-player = "xdg-terminal-exec -- rmpc";
     swaylock = "${lib.getExe pkgs.swaylock} -efkli ${config.flakeDir}/wallpaper && ${config.shellAliases.umount-personal}";
