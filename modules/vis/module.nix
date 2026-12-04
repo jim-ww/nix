@@ -10,6 +10,8 @@ let
 
   tools = with pkgs; [
     wl-clipboard
+    fzf
+    ripgrep
   ];
 
   vis =
@@ -82,6 +84,7 @@ in
 
   xdg.configFile = {
     "vis/visrc.lua".source = ./visrc.lua;
+    "vis/pick.lua".source = ./pick.lua;
     "vis/themes/stylix.lua".text = theme;
   };
 }

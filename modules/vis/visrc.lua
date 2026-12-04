@@ -1,6 +1,7 @@
 require('vis')
 
 local M = vis.modes
+local pick = require('pick')
 
 local ft = vis.ftdetect
 ft.filetypes.markdown = { name = { '%.md%.age$' } }
@@ -31,6 +32,15 @@ vis.events.subscribe(vis.events.INIT, function()
 	vis:map(M.NORMAL, '<C-j>', '<C-w>j', 'next window')
 	vis:map(M.NORMAL, '<C-k>', '<C-w>k', 'previous window')
 	vis:map(M.NORMAL, ' ?', ':help<Enter>', 'help')
+
+	vis:map(M.NORMAL, ' sf', pick.files, 'find file')
+	vis:map(M.NORMAL, ' sg', pick.grep, 'grep in project')
+	vis:map(M.NORMAL, ' sw', pick.grep_word, 'grep word under cursor')
+	vis:map(M.NORMAL, ' /', pick.lines, 'find line in file')
+	vis:map(M.NORMAL, '  ', pick.windows, 'switch window')
+	vis:map(M.NORMAL, '\\', pick.explorer, 'file explorer')
+	vis:map(M.NORMAL, ' t', function() pick.shell() end, 'shell')
+	vis:map(M.NORMAL, ' ac', function() pick.shell('bwrap-cwd claude') end, 'claude')
 end)
 
 vis.events.subscribe(vis.events.WIN_OPEN, function()
