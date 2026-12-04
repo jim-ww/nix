@@ -92,7 +92,7 @@ let
     ]
     [
       "sidebar"
-      "j/k move, l/Enter open, h collapse, H hidden, a/A new file/dir, r rename, d delete, R reload"
+      "j/k move, l/Enter open, h collapse, H hidden, a new (name/ = dir), r rename, d delete, R reload"
     ]
     [
       "gt / gT"
