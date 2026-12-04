@@ -38,8 +38,8 @@ lexers.STYLE_CHANGE = fg(c.base0A)
 
 lexers.STYLE_LINENUMBER = fg(c.base03) .. ',' .. bg(c.base00)
 lexers.STYLE_LINENUMBER_CURSOR = fg(c.base0A) .. ',' .. bg(c.base01)
-lexers.STYLE_CURSOR = 'reverse'
-lexers.STYLE_CURSOR_PRIMARY = fg(c.base00) .. ',' .. bg(c.base05)
+lexers.STYLE_CURSOR = fg(c.base00) .. ',' .. bg(c.base0D)
+lexers.STYLE_CURSOR_PRIMARY = fg(c.base00) .. ',' .. bg(c.base07)
 lexers.STYLE_CURSOR_LINE = bg(c.base01) .. ',keep_attribute'
 lexers.STYLE_COLOR_COLUMN = bg(c.base01)
 lexers.STYLE_SELECTION = bg(c.base02) .. ',keep_attribute'
