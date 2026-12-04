@@ -176,7 +176,10 @@ let
     pname = "ttt-vim";
     version = "0-unstable-${builtins.substring 0 8 ttt-vim.lastModifiedDate}";
     src = ttt-vim;
-    patches = [ ./vim-open-indent.patch ];
+    patches = [
+      ./vim-open-indent.patch
+      ./vim-yank-highlight.patch
+    ];
     postPatch = ''
       substituteInPlace init.lua --replace-fail 'events.on("key.press", on_key)' ${lib.escapeShellArg keymapLayer}
     '';
