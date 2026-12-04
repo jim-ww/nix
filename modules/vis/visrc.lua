@@ -7,6 +7,7 @@ require('fmt')
 require('vis-pairs')
 require('vis-surround')
 require('vis-commentary')
+require('git')
 
 local ft = vis.ftdetect
 ft.filetypes.markdown = { name = { '%.md%.age$' } }

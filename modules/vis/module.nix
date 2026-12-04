@@ -18,6 +18,7 @@ let
     wl-clipboard
     fzf
     ripgrep
+    diffutils
     gopls
     nil
     sqls
@@ -72,6 +73,7 @@ in
     "vis/pick.lua".source = ./pick.lua;
     "vis/lsp.lua".source = ./lsp.lua;
     "vis/fmt.lua".source = ./fmt.lua;
+    "vis/git.lua".source = ./git.lua;
     "vis/plugins/vis-lspc".source = lspc;
     "vis/vis-pairs".source = vis-pairs;
     "vis/vis-surround".source = vis-surround;
