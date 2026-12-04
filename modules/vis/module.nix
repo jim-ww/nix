@@ -77,6 +77,8 @@ in
     "vis/lsp.lua".source = ./lsp.lua;
     "vis/fmt.lua".source = ./fmt.lua;
     "vis/git.lua".source = ./git.lua;
+    "vis/menu.lua".source = ./menu.lua;
+    "vis/complete.lua".source = ./complete.lua;
     "vis/plugins/vis-lspc".source = lspc;
     "vis/vis-pairs".source = vis-pairs;
     "vis/vis-surround".source = vis-surround;
