@@ -50,6 +50,7 @@ let
 
   visPkg = pkgs.vis.overrideAttrs (old: {
     makeFlags = (old.makeFlags or [ ]) ++ [ "API=3247" ];
+    patches = (old.patches or [ ]) ++ [ ./vis-process-pool.patch ];
   });
 
   vis =

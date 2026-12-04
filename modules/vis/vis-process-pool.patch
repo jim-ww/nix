@@ -1,0 +1,20 @@
+--- a/vis-subprocess.c
++++ b/vis-subprocess.c
+@@ -225,6 +225,8 @@
+ 			pointer = &current->next;
+ 		} else {
+ 			/* update our iteration pointer */
++			while (*pointer != current)
++				pointer = &(*pointer)->next;
+ 			*pointer = destroy_process(current);
+ 		}
+ 	}
+@@ -241,6 +243,8 @@
+ 			pointer = &current->next;
+ 		} else {
+ 			/* update our iteration pointer */
++			while (*pointer != current)
++				pointer = &(*pointer)->next;
+ 			*pointer = destroy_process(current);
+ 		}
+ 	}
