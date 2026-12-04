@@ -101,7 +101,7 @@ function M.explorer()
 end
 
 function M.shell(cmd)
-	run('cd ' .. sh(M.root()) .. ' && ' .. (cmd or '"${SHELL:-sh}"') .. ' </dev/tty >/dev/tty')
+	run('cd ' .. sh(M.root()) .. ' && ' .. (cmd or '"${SHELL:-sh}"') .. ' </dev/tty >/dev/tty 2>&1')
 end
 
 return M
