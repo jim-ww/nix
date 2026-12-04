@@ -248,6 +248,12 @@ let
           | jq --argjson fences "$fences" "$filter" > $out
       '';
 
+  goGrammar = f: {
+    path = "${pkgs.vscode-extensions.golang.go}/share/vscode/extensions/golang.Go/syntaxes/${f}.tmGrammar.json";
+    language = f;
+    fileTypes = [ f ];
+  };
+
   stdio = cmd: [
     cmd
     "--stdio"
@@ -282,6 +288,8 @@ let
             "markdown"
           ];
         }
+        (goGrammar "go.mod")
+        (goGrammar "go.sum")
       ];
     };
     lsp = {

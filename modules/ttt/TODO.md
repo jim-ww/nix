@@ -4,7 +4,7 @@
 ~- add icons depending on filetype (as it was in nixvim)~
 
 ## UI
-- syntax highlighting for go.mod?
+~- syntax highlighting for go.mod?~
 - markdown preview inside editor itself (e.g. strikethrough, lists, tables, etc)
 ~- yanking text should highlight copied portion~
 
