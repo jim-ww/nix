@@ -9,7 +9,10 @@ let
   c = config.lib.stylix.colors.withHashtag;
 
   tttPkg = ttt-src.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./tabbar-multiple.patch ];
+    patches = (old.patches or [ ]) ++ [
+      ./tabbar-multiple.patch
+      ./explorer-toggle-hidden.patch
+    ];
   });
 
   keyToken =
@@ -90,7 +93,7 @@ let
     ]
     [
       "sidebar"
-      "j/k move, l or Enter open, h collapse"
+      "j/k move, l or Enter open, h collapse, H hidden files"
     ]
     [
       "gt / gT"
@@ -250,6 +253,7 @@ let
   settings = {
     theme = "stylix";
     vim.clipboard = true;
+    explorer.showHidden = false;
     autocomplete.debounce = 0;
     editor = {
       autoClosing = {
