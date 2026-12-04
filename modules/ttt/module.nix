@@ -264,7 +264,10 @@ let
   settings = {
     theme = "stylix";
     vim.clipboard = true;
-    explorer.showHidden = false;
+    explorer = {
+      showHidden = false;
+      useTrash = false;
+    };
     appearance.icons = "nerd-font";
     sidebar.tabStyle = "icon";
     autocomplete.debounce = 0;
