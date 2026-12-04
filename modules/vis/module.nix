@@ -24,6 +24,10 @@ let
     sqls
     typescript-language-server
     vscode-langservers-extracted
+    svelte-language-server
+    tailwindcss-language-server
+    dockerfile-language-server
+    docker-compose-language-service
     gofumpt
     templ
     nixfmt
@@ -84,6 +88,7 @@ in
     "vis/lint.lua".source = ./lint.lua;
     "vis/complete.lua".source = ./complete.lua;
     "vis/plugins/vis-lspc".source = lspc;
+    "vis/lexers".source = ./lexers;
     "vis/vis-pairs".source = vis-pairs;
     "vis/vis-surround".source = vis-surround;
     "vis/vis-commentary".source = vis-commentary;

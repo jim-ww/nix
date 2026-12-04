@@ -51,7 +51,7 @@ local function apply(win, item, start)
 end
 
 local function show(win, result, manual)
-	local list = result and (result.items or result) or {}
+	local list = result or {}
 	if #list == 0 then
 		return vis:info('no completions')
 	end
@@ -59,6 +59,17 @@ local function show(win, result, manual)
 		return (a.sortText or a.label) < (b.sortText or b.label)
 	end)
 	local start, word = prefix_start(win)
+	for _, c in ipairs(list) do
+		local edit = c.textEdit
+		if edit then
+			local r = lspc.lsp_range_to_vis_range(win.file, edit.range or edit.insert)
+			if r.start < start and win.selection.pos - r.start < 200 then
+				start = r.start
+				word = win.file:content(start, win.selection.pos - start)
+			end
+			break
+		end
+	end
 	local items = {}
 	for i, c in ipairs(list) do
 		local detail = c.detail or (c.labelDetails and c.labelDetails.description) or ''
@@ -76,16 +87,27 @@ end
 
 function M.complete(manual)
 	local win = vis.win
-	local ok = lsp.request(win, 'completion', { position = lsp.position(win) }, function(result, err)
-		if err then
-			return vis:info('completion: ' .. (err.message or 'error'))
-		end
-		if vis.win == win and vis.mode == vis.modes.INSERT then
-			show(win, result, manual)
-		end
-	end)
-	if not ok then
-		vis:info('no language server')
+	local servers = lsp.servers(win)
+	if #servers == 0 then
+		return vis:info('no language server')
+	end
+	local merged, pending = {}, #servers
+	local params = {
+		textDocument = { uri = lspc.path_to_uri(win.file.path) },
+		position = lsp.position(win),
+	}
+	for _, ls in ipairs(servers) do
+		ls:call_text_document_method('completion', params, win, {
+			on_response = function(result)
+				for _, item in ipairs(result and (result.items or result) or {}) do
+					merged[#merged + 1] = item
+				end
+				pending = pending - 1
+				if pending == 0 and vis.win == win and vis.mode == vis.modes.INSERT then
+					show(win, merged, manual)
+				end
+			end,
+		})
 	end
 end
 

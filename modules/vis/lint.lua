@@ -1,5 +1,4 @@
 local diag = require('diag')
-local lspc = require('plugins/vis-lspc')
 
 local M = {}
 
@@ -139,8 +138,7 @@ local function flush()
 	if not file or not file.path then
 		return
 	end
-	local ls = lspc.get_running_ls(win)
-	if ls and ls.initialized and lspc.open_files[file.path] then
+	for _, ls in ipairs(require('lsp').servers(win)) do
 		ls:send_did_change(file)
 		ls:request_diagnostics(win)
 	end

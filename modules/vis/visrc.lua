@@ -14,10 +14,13 @@ require('complete')
 
 local ft = vis.ftdetect
 ft.filetypes.markdown = { name = { '%.md%.age$' } }
-ft.extensions.svelte = 'html'
+ft.extensions.svelte = 'svelte'
 ft.extensions.tmpl = 'html'
 ft.extensions.gohtml = 'html'
-ft.extensions.templ = 'go'
+ft.extensions.templ = 'templ'
+for _, name in ipairs({ 'docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml' }) do
+	ft.filenames[name] = 'dockercompose'
+end
 
 vis.events.subscribe(vis.events.INIT, function()
 	vis:command('set theme stylix')

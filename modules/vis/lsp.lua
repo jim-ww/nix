@@ -34,7 +34,59 @@ lspc.ls_map = {
 	html = { name = 'html', cmd = 'vscode-html-language-server --stdio' },
 	css = { name = 'css', cmd = 'vscode-css-language-server --stdio' },
 	json = { name = 'json', cmd = 'vscode-json-language-server --stdio' },
+	templ = { name = 'templ', cmd = 'templ lsp', roots = { 'go.mod' } },
+	svelte = { name = 'svelte', cmd = 'svelteserver --stdio', roots = { 'package.json' } },
+	dockerfile = { name = 'docker', cmd = 'docker-langserver --stdio' },
+	dockercompose = { name = 'compose', cmd = 'docker-compose-langserver --stdio' },
+	tailwind = {
+		name = 'tailwindcss',
+		cmd = 'tailwindcss-language-server --stdio',
+		roots = { 'package.json' },
+		settings = { tailwindCSS = { validate = true } },
+	},
 }
+
+local tailwind_syntaxes = { html = true, css = true, javascript = true, typescript = true, svelte = true, templ = true }
+
+local function uses_tailwind(path)
+	local dir = path:match('^(.*)/')
+	local cmd = 'd=' .. "'" .. dir:gsub("'", "'\\''") .. "'"
+		.. '; while [ "$d" != / ]; do [ -f "$d/package.json" ] && grep -q tailwindcss "$d/package.json" && exit 0;'
+		.. ' ls "$d"/tailwind.config.* >/dev/null 2>&1 && exit 0; d=$(dirname "$d"); done; exit 1'
+	return vis:pipe('', cmd) == 0
+end
+
+local function attach_tailwind(win)
+	local prev = vis.win
+	vis.win = win
+	vis:command('lspc-open tailwind')
+	vis.win = prev
+end
+
+vis.events.subscribe(vis.events.WIN_OPEN, function(win)
+	local path = win.file.path
+	if not path or not tailwind_syntaxes[win.syntax] or not lspc.ls_map.tailwind or not uses_tailwind(path) then
+		return
+	end
+	win.tailwind = true
+	local ls = lspc.running.tailwindcss
+	if ls and ls.initialized then
+		attach_tailwind(win)
+	elseif not ls then
+		vis:command('lspc-start-server tailwind')
+	end
+end)
+
+vis.events.subscribe(lspc.events.LS_INITIALIZED, function(ls)
+	if ls.name ~= 'tailwindcss' then
+		return
+	end
+	for win in vis:windows() do
+		if win.tailwind then
+			attach_tailwind(win)
+		end
+	end
+end)
 
 for _, key in ipairs({ 'gr', 'gi', ' D', ' e', ' n', ' N', ' o', '<F2>', '<F3>', '<C-K>', ']d', '[d', ' q' }) do
 	vis:unmap(M.NORMAL, key)
@@ -56,6 +108,17 @@ vis:map(M.NORMAL, 'gO', cmd('lspc-navigate-symbols'), 'document symbols')
 
 function L.position(win)
 	return { line = win.selection.line - 1, character = win.selection.col - 1 }
+end
+
+function L.servers(win)
+	local list = {}
+	local open = win.file.path and lspc.open_files[win.file.path]
+	for ls in pairs(open and open.language_servers or {}) do
+		if ls.initialized then
+			list[#list + 1] = ls
+		end
+	end
+	return list
 end
 
 function L.request(win, method, params, on_response)
