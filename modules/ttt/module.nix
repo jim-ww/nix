@@ -266,6 +266,7 @@ let
     vim.clipboard = true;
     explorer.showHidden = false;
     appearance.icons = "nerd-font";
+    sidebar.tabStyle = "icon";
     autocomplete.debounce = 0;
     editor = {
       autoClosing = {

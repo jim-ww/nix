@@ -1,6 +1,6 @@
 ## Explorer
 ~- cant create/delete/rename files? bind create on 'a' there?~
-- useless tabs maybe?
+~- useless tabs maybe?~
 ~- add icons depending on filetype (as it was in nixvim)~
 
 ## UI
