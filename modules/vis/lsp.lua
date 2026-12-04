@@ -25,7 +25,19 @@ lspc.ls_map = {
 		name = 'gopls',
 		cmd = 'gopls -remote=auto',
 		roots = { 'go.work', 'go.mod' },
-		settings = { gopls = { gofumpt = true } },
+		settings = {
+			gopls = {
+				gofumpt = true,
+				hints = {
+					assignVariableTypes = true,
+					compositeLiteralFields = true,
+					constantValues = true,
+					functionTypeParameters = true,
+					parameterNames = true,
+					rangeVariableTypes = true,
+				},
+			},
+		},
 	},
 	nix = { name = 'nil', cmd = 'nil', settings = { ['nil'] = { nix = { flake = { autoArchive = false } } } } },
 	sql = { name = 'sqls', cmd = 'sqls' },

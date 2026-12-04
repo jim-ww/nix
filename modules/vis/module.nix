@@ -87,6 +87,7 @@ in
     "vis/diag.lua".source = ./diag.lua;
     "vis/lint.lua".source = ./lint.lua;
     "vis/complete.lua".source = ./complete.lua;
+    "vis/hints.lua".source = ./hints.lua;
     "vis/plugins/vis-lspc".source = lspc;
     "vis/lexers".source = ./lexers;
     "vis/vis-pairs".source = vis-pairs;
