@@ -15,14 +15,23 @@ lspc.diagnostic_styles = {
 lspc.universal_root_globs = { '.git' }
 lspc.fallback_dirname_as_root = true
 
-lspc.ls_map.go = {
-	name = 'gopls',
-	cmd = 'gopls -remote=auto',
-	roots = { 'go.work', 'go.mod' },
-	settings = { gopls = { gofumpt = true } },
+local ts = { name = 'typescript', cmd = 'typescript-language-server --stdio', roots = { 'package.json', 'tsconfig.json' } }
+
+lspc.ls_map = {
+	go = {
+		name = 'gopls',
+		cmd = 'gopls -remote=auto',
+		roots = { 'go.work', 'go.mod' },
+		settings = { gopls = { gofumpt = true } },
+	},
+	nix = { name = 'nil', cmd = 'nil', settings = { ['nil'] = { nix = { flake = { autoArchive = false } } } } },
+	sql = { name = 'sqls', cmd = 'sqls' },
+	javascript = ts,
+	typescript = ts,
+	html = { name = 'html', cmd = 'vscode-html-language-server --stdio' },
+	css = { name = 'css', cmd = 'vscode-css-language-server --stdio' },
+	json = { name = 'json', cmd = 'vscode-json-language-server --stdio' },
 }
-lspc.ls_map.nix = { name = 'nil', cmd = 'nil' }
-lspc.ls_map.sql = { name = 'sqls', cmd = 'sqls' }
 
 for _, key in ipairs({ 'gr', 'gi', ' D', ' e', ' n', ' N', ' o', '<F2>', '<F3>', '<C-K>' }) do
 	vis:unmap(M.NORMAL, key)
