@@ -1,7 +1,7 @@
 ## Explorer
 ~- cant create/delete/rename files? bind create on 'a' there?~
 - useless tabs maybe?
-- add icons depending on filetype (as it was in nixvim)
+~- add icons depending on filetype (as it was in nixvim)~
 
 ## UI
 - syntax highlighting for go.mod?

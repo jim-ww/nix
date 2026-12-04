@@ -259,6 +259,7 @@ let
     theme = "stylix";
     vim.clipboard = true;
     explorer.showHidden = false;
+    appearance.icons = "nerd-font";
     autocomplete.debounce = 0;
     editor = {
       autoClosing = {
