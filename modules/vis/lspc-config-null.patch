@@ -1,0 +1,11 @@
+--- a/init.lua
++++ b/init.lua
+@@ -1081,7 +1081,7 @@
+     if next(effective_settings) then
+       table.insert(results, effective_settings)
+     else
+-      table.insert(results, nil)
++      table.insert(results, lspc.json.null)
+     end
+   end
+   response.result = results

@@ -31,6 +31,12 @@ let
 
   biomeHtml = pkgs.writeTextDir "biome.jsonc" (builtins.toJSON { html.formatter.enabled = true; });
 
+  lspc = pkgs.applyPatches {
+    name = "vis-lspc";
+    src = vis-lspc;
+    patches = [ ./lspc-config-null.patch ];
+  };
+
   visPkg = pkgs.vis.overrideAttrs (old: {
     makeFlags = (old.makeFlags or [ ]) ++ [ "API=3247" ];
   });
@@ -60,7 +66,7 @@ in
     "vis/pick.lua".source = ./pick.lua;
     "vis/lsp.lua".source = ./lsp.lua;
     "vis/fmt.lua".source = ./fmt.lua;
-    "vis/plugins/vis-lspc".source = vis-lspc;
+    "vis/plugins/vis-lspc".source = lspc;
     "vis/themes/stylix.lua".source = ./themes/stylix.lua;
     "vis/colors.lua".text = "return ${lib.generators.toLua { } colors}";
   };
