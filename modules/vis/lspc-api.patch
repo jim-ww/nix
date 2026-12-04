@@ -1,6 +1,17 @@
 --- a/init.lua
 +++ b/init.lua
-@@ -1007,6 +1007,11 @@
+@@ -545,9 +545,7 @@
+     -- Remember the current primary cursor position
+     local old_pos = win_with_file.selection.pos
+ 
+-    for _, edit in ipairs(edits) do
+-      vis_apply_textEdit(win_with_file, win_with_file.file, edit)
+-    end
++    vis_apply_textEdits(win_with_file, win_with_file.file, edits)
+ 
+     -- Restore the remembered primary cursor position
+     if lspc.workspace_edit_remember_cursor then
+@@ -1007,6 +1005,11 @@
  
    local method = req.method
  
@@ -12,7 +23,7 @@
    local err = method_response.error
    if err then
      local err_msg = err.message
-@@ -1094,6 +1099,9 @@
+@@ -1094,6 +1097,9 @@
    local response = {id = method_call.id}
    if method == 'workspace/configuration' then
      lspc_handle_workspace_configuration_call(self, method_call.params, response)
@@ -22,7 +33,7 @@
    else
      lspc:log('Unknown method call ' .. method)
      response['error'] = {
-@@ -2133,5 +2141,12 @@
+@@ -2133,5 +2139,12 @@
  util.register_lspc_option('diagnostic-style-hint', 'string', 'Style for diagnostic hints',
                            diagnostic_styles_set, diagnostic_styles_get)
  
