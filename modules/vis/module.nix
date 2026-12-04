@@ -17,7 +17,19 @@ let
     sqls
     typescript-language-server
     vscode-langservers-extracted
+    gofumpt
+    templ
+    nixfmt
+    stylua
+    ruff
+    biome
   ];
+
+  biomeSortClasses = pkgs.writeTextDir "biome.jsonc" (
+    builtins.toJSON { linter.rules.nursery.useTailwindSortedClasses = "warn"; }
+  );
+
+  biomeHtml = pkgs.writeTextDir "biome.jsonc" (builtins.toJSON { html.formatter.enabled = true; });
 
   visPkg = pkgs.vis.overrideAttrs (old: {
     makeFlags = (old.makeFlags or [ ]) ++ [ "API=3247" ];
@@ -32,7 +44,9 @@ let
       ''
         mkdir -p $out/bin
         for b in ${visPkg}/bin/*; do
-          makeWrapper $b $out/bin/$(basename $b) --suffix PATH : ${lib.makeBinPath tools}
+          makeWrapper $b $out/bin/$(basename $b) --suffix PATH : ${lib.makeBinPath tools} \
+            --set VIS_BIOME_SORT ${biomeSortClasses} \
+            --set VIS_BIOME_HTML ${biomeHtml}
         done
       '';
 
@@ -45,6 +59,7 @@ in
     "vis/visrc.lua".source = ./visrc.lua;
     "vis/pick.lua".source = ./pick.lua;
     "vis/lsp.lua".source = ./lsp.lua;
+    "vis/fmt.lua".source = ./fmt.lua;
     "vis/plugins/vis-lspc".source = vis-lspc;
     "vis/themes/stylix.lua".source = ./themes/stylix.lua;
     "vis/colors.lua".text = "return ${lib.generators.toLua { } colors}";

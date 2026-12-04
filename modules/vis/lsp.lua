@@ -17,7 +17,7 @@ lspc.fallback_dirname_as_root = true
 
 lspc.ls_map.go = {
 	name = 'gopls',
-	cmd = 'gopls',
+	cmd = 'gopls -remote=auto',
 	roots = { 'go.work', 'go.mod' },
 	settings = { gopls = { gofumpt = true } },
 }
