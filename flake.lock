@@ -640,11 +640,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796478343,
-        "narHash": "sha256-arcl+9deWanfmqP42ovNsnWmgu1vwokXhExh6ktn/9c=",
+        "lastModified": 1796491205,
+        "narHash": "sha256-ZadIBYxjnUteiTwTvDfvPUX5pCrS1vQZKN7v1YOK6aU=",
         "owner": "jim-ww",
         "repo": "kpass",
-        "rev": "b5d09abaa309979b4acd368a5575068a5804428c",
+        "rev": "d86db0fa9955aae292d0ab615958782d1b095b6c",
         "type": "github"
       },
       "original": {
@@ -862,11 +862,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796477996,
-        "narHash": "sha256-MerBNvD7TNKk8ObmFr8GegEazRn1ckPGrfoRCFGBHGM=",
+        "lastModified": 1796491264,
+        "narHash": "sha256-BQeI+0Dcifnv3gdJamrk1i1YIfwRHxW6wi38csDS7bM=",
         "owner": "jim-ww",
         "repo": "shiraberu",
-        "rev": "0b9983c8369039f31b16510bced79585b61fab2d",
+        "rev": "c6c11e3ce39627bf4e205529657d56410f9e1305",
         "type": "github"
       },
       "original": {

@@ -1,7 +1,22 @@
 {
   force = true;
-  default = "ddg";
+  default = "shiraberu"; # "ddg";
   engines = {
+    "shiraberu" = {
+      urls = [
+        {
+          template = "http://localhost:7777/search";
+          params = [
+            {
+              name = "q";
+              value = "{searchTerms}";
+            }
+          ];
+        }
+      ];
+      icon = "http://localhost:7777/favicon.svg";
+      definedAliases = [ "@sh" ];
+    };
     "google".metaData.hidden = true;
     "amazondotcom-us".metaData.hidden = true;
     "bing".metaData.hidden = true;
