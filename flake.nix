@@ -24,10 +24,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ani-cli.url = "path:./pkgs/ani-cli";
-    ttt = {
-      url = "path:./modules/ttt";
-      inputs.ttt.inputs.nixpkgs.follows = "nixpkgs";
-    };
     vis.url = "path:./modules/vis";
     nihongo = {
       url = "github:jim-ww/nihongo";

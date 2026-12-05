@@ -38,7 +38,6 @@
         ./modules/mpv.nix
         ./modules/kpass.nix
         ./modules/shiraberu.nix
-        inputs.ttt.homeManagerModules.default
         inputs.vis.homeManagerModules.default
         ./modules/wayland
         inputs.kage.homeManagerModules.default
