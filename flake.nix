@@ -65,6 +65,14 @@
       url = "github:jim-ww/alda-player";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    kpass = {
+      url = "github:jim-ww/kpass";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    shiraberu = {
+      url = "github:jim-ww/shiraberu";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     {

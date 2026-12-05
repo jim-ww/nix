@@ -36,10 +36,12 @@
         ./modules/kage.nix
         ./modules/imv.nix
         ./modules/mpv.nix
+        ./modules/kpass.nix
         inputs.ttt.homeManagerModules.default
         inputs.vis.homeManagerModules.default
         ./modules/wayland
         inputs.kage.homeManagerModules.default
+        inputs.kpass.homeManagerModules.default
       ];
 
       stylix.targets.fzf.enable = false;

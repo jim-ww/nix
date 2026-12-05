@@ -40,7 +40,6 @@ in
       WRANGLER_SEND_METRICS = "false";
       WINEPREFIX = "~/Games/umu/umu-default";
       OLLAMA_NOHISTORY = 1;
-      KAGE_DEBUG = "1";
 
       SHARDIC_KEY_FILE = "/run/secrets/shardic-key";
 
