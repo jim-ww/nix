@@ -37,6 +37,7 @@ in
         ns = "nix-search";
         nsp = "nix-shell --run ${config.shell} -p";
         nix-store-fix = "sudo nix-store --repair --verify --check-contents";
+        nixrun = "nix run --override-input nixpkgs ${pkgs.path}";
 
         gs = "git status";
         gc = "git commit";
