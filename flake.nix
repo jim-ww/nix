@@ -24,6 +24,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ani-cli.url = "path:./pkgs/ani-cli";
+    mpv-subversive.url = "path:./pkgs/mpv-subversive";
     vis.url = "path:./modules/vis";
     nihongo = {
       url = "github:jim-ww/nihongo";
@@ -114,6 +115,7 @@
         ./modules/ollama.nix
         ./modules/podman.nix
         ./modules/rclone.nix
+        ./modules/mpv.nix
         ./modules/zsh.nix
         ./modules/nix.nix
         ./modules/wayland/dwl
@@ -144,6 +146,7 @@
           nixpkgs.overlays = [
             nur.overlays.default
             inputs.ani-cli.overlays.default
+            inputs.mpv-subversive.overlays.default
             inputs.alda-player.overlays.default
           ];
         }

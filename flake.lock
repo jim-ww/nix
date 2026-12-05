@@ -351,24 +351,6 @@
         "type": "github"
       }
     },
-    "flake-utils_10": {
-      "inputs": {
-        "systems": "systems_11"
-      },
-      "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "type": "github"
-      }
-    },
     "flake-utils_2": {
       "inputs": {
         "systems": "systems_2"
@@ -653,6 +635,20 @@
         "type": "github"
       }
     },
+    "mpv-subversive": {
+      "inputs": {
+        "src": "src"
+      },
+      "locked": {
+        "path": "./pkgs/mpv-subversive",
+        "type": "path"
+      },
+      "original": {
+        "path": "./pkgs/mpv-subversive",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nihongo": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -841,6 +837,7 @@
         "itpec-sensei": "itpec-sensei",
         "kage": "kage",
         "kpass": "kpass",
+        "mpv-subversive": "mpv-subversive",
         "nihongo": "nihongo",
         "nixpkgs": "nixpkgs_2",
         "nur": "nur",
@@ -849,7 +846,6 @@
         "sops-nix": "sops-nix",
         "stylix": "stylix",
         "todo": "todo",
-        "ttt": "ttt",
         "vis": "vis"
       }
     },
@@ -893,6 +889,24 @@
         "owner": "mic92",
         "repo": "sops-nix",
         "type": "github"
+      }
+    },
+    "src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1768344611,
+        "narHash": "sha256-28sEhTzJvCs0wMDgwvehFg2WhrX2X16SuV4ayUIYxO0=",
+        "ref": "refs/heads/master",
+        "rev": "dab1017af4561a06db0dea7e38a9cece0dd0f25a",
+        "revCount": 81,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/nairyosangha/mpv-subversive"
+      },
+      "original": {
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/nairyosangha/mpv-subversive"
       }
     },
     "stylix": {
@@ -955,21 +969,6 @@
       "original": {
         "owner": "nix-systems",
         "ref": "future-26.11",
-        "repo": "default",
-        "type": "github"
-      }
-    },
-    "systems_11": {
-      "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
         "repo": "default",
         "type": "github"
       }
@@ -1175,59 +1174,6 @@
       "original": {
         "owner": "jim-ww",
         "repo": "todo",
-        "type": "github"
-      }
-    },
-    "ttt": {
-      "inputs": {
-        "ttt": "ttt_2",
-        "ttt-vim": "ttt-vim"
-      },
-      "locked": {
-        "path": "./modules/ttt",
-        "type": "path"
-      },
-      "original": {
-        "path": "./modules/ttt",
-        "type": "path"
-      },
-      "parent": []
-    },
-    "ttt-vim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1788379405,
-        "narHash": "sha256-d1LawH98Y4mKfg1rk0OMGQX3kJXhghcDixYvfAXLpVE=",
-        "owner": "eugenioenko",
-        "repo": "ttt-vim",
-        "rev": "facd5d441ed208d3c4f6d881ff14a594e410be4d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "eugenioenko",
-        "repo": "ttt-vim",
-        "type": "github"
-      }
-    },
-    "ttt_2": {
-      "inputs": {
-        "flake-utils": "flake-utils_10",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795740030,
-        "narHash": "sha256-uMK7OuJRV+Ebxha689ik+aROyF6CHZ9H5VBFCAunQpU=",
-        "owner": "eugenioenko",
-        "repo": "ttt",
-        "rev": "e78d9880f451f1bd7b80243f793039d634a07556",
-        "type": "github"
-      },
-      "original": {
-        "owner": "eugenioenko",
-        "ref": "v1.14.0",
-        "repo": "ttt",
         "type": "github"
       }
     },

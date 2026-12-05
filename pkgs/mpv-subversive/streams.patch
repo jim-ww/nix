@@ -1,0 +1,56 @@
+--- a/subloader.lua
++++ b/subloader.lua
+@@ -9,6 +9,10 @@
+ local menu = require 'menu'
+ local util = require 'utils.utils'
+ 
++local function is_stream()
++    return (mp.get_property("path") or ""):find("://") ~= nil
++end
++
+ local function build_menu_entry(anilist_media)
+     local start, end_ = anilist_media.startDate.year, anilist_media.endDate.year
+     local year_string = start == end_ and start or ("%s-%s"):format(start, end_ or '...')
+@@ -94,7 +98,7 @@
+ end
+ 
+ function show_selector:cache_lookup(anilist_data)
+-    if not self.backend.enable_lookup_caching then
++    if not self.backend.enable_lookup_caching or is_stream() then
+         return
+     end
+     local dir, _ = mpu.split_path(mp.get_property("path"))
+@@ -267,7 +271,7 @@
+         return
+     end
+     mp.osd_message(string.format("chose: %s", menu_item.subtitle.name), 2)
+-    if self.backend.chosen_sub_dir and #self.backend.chosen_sub_dir > 0 then
++    if self.backend.chosen_sub_dir and #self.backend.chosen_sub_dir > 0 and not is_stream() then
+         local dir, fn = mpu.split_path(mp.get_property("path"))
+         local sub_path = self.backend.chosen_sub_dir
+         if sub_path:sub(1, 1) == '.' then -- relative path
+@@ -348,7 +352,14 @@
+     mp.osd_message("Running mpv-subversive", 1)
+     local dir, fn = mpu.split_path(mp.get_property("path"))
+     local normalized_dir = mp.command_native({ "normalize-path", dir })
+-    local show_name, episode = backend:parse_current_file(fn)
++    local show_name, episode
++    if is_stream() then
++        local title = mp.get_property("media-title", "")
++        show_name, episode = title:match("^(.-)%s+[Ee]pisode%s+(%d+)%s*$")
++        show_name = (show_name or title):gsub("%s*%(%d+ episodes?%)%s*$", "")
++    else
++        show_name, episode = backend:parse_current_file(fn)
++    end
+     local initial_show_info = {
+         parsed_title = show_name,
+         ep_number = episode and tonumber(episode),
+@@ -358,7 +369,7 @@
+     sub_selector:init(backend)
+ 
+     -- look for .anilist.id file to skip the jimaku lookup
+-    local saved_id = util.open_file(normalized_dir .. '/' .. self.ID_FILE, 'r', function(f) return f:read("*l") end)
++    local saved_id = not is_stream() and util.open_file(normalized_dir .. '/' .. self.ID_FILE, 'r', function(f) return f:read("*l") end)
+     if saved_id then
+         initial_show_info.anilist_data = { id = tonumber(saved_id) }
+         return sub_selector:query(initial_show_info)

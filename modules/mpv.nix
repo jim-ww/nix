@@ -1,13 +1,33 @@
+{ config, ... }:
 {
-  programs.mpv = {
-    enable = true;
-    config = {
-      osd-font = "DejaVu Sans";
-      sub-font = "DejaVu Sans";
-    };
-    bindings = {
-      "Ctrl+r" = "cycle-values video-rotate 90 180 270 0";
-      "Ctrl+R" = "cycle-values video-rotate 270 180 90 0";
-    };
+  sops.secrets.jimaku-api-key.owner = config.user;
+  sops.templates."mpv-jimaku.conf" = {
+    owner = config.user;
+    content = "script-opts-append=mpv-subversive-API_TOKEN=${config.sops.placeholder.jimaku-api-key}\n";
   };
+
+  hm =
+    { pkgs, lib, ... }:
+    {
+      programs.mpv = {
+        enable = true;
+        scripts = with pkgs.mpvScripts; [
+          mpv-subversive
+          mpvacious
+          autosubsync-mpv
+        ];
+        config = {
+          osd-font = lib.mkForce "DejaVu Sans";
+          sub-font = lib.mkForce "DejaVu Sans";
+          alang = "ja,jpn,jp";
+          slang = "ja,jpn,jp";
+          include = config.sops.templates."mpv-jimaku.conf".path;
+        };
+        bindings = {
+          "b" = "script-binding find_sub";
+          "Ctrl+r" = "cycle-values video-rotate 90 180 270 0";
+          "Ctrl+R" = "cycle-values video-rotate 270 180 90 0";
+        };
+      };
+    };
 }

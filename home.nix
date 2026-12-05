@@ -35,7 +35,6 @@
         ./modules/theme.nix
         ./modules/kage.nix
         ./modules/imv.nix
-        ./modules/mpv.nix
         ./modules/kpass.nix
         ./modules/shiraberu.nix
         inputs.vis.homeManagerModules.default
