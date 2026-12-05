@@ -66,6 +66,7 @@ with pkgs;
   goose
   goreleaser
 
+  anki
   godot
   tailcat
   fluidsynth

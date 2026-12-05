@@ -658,11 +658,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1784970057,
-        "narHash": "sha256-CDo5gvzbvMGB0+FG4pJmIydosno1tAtTlZD+qHS6YqM=",
+        "lastModified": 1796515720,
+        "narHash": "sha256-7oxKwaBgS6DFB9SiL2DZIN9G3hDamtENGT0H0zXyCXo=",
         "owner": "jim-ww",
         "repo": "nihongo",
-        "rev": "0dab1aeb58792da15f7feb7c5951d9df5f842cd3",
+        "rev": "fd4b9fda0675f0f35a5308dced429d44f965f265",
         "type": "github"
       },
       "original": {
