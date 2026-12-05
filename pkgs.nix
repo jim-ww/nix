@@ -50,9 +50,6 @@ with pkgs;
   distrobox
   claude-code
 
-  # gui
-  keepassxc
-
   # dev
   go_1_27
   gcc

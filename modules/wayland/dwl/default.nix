@@ -463,7 +463,8 @@ in
       # ~/.profile, which normal login shells source after /etc/profile.
       # We exec away below before bash gets to do that, so source it
       # ourselves.
-      [ -r "$HOME/.profile" ] && . "$HOME/.profile"
+      f="/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"
+      [ -r "$f" ] && . "$f"
 
       exec /etc/xdg/dwl-session
     fi

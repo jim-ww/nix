@@ -38,8 +38,19 @@ rec {
   ];
 
   passwords = [
-    "keepassxc"
-    "${documents}/.vault.kdbx"
+    shell
+    "-c"
+    ''
+      entry=$(kpass ls -f | ${lib.getExe bemenuPatched} -i -p pass) || exit 0
+      [ -n "$entry" ] || exit 0
+      field=$(printf 'password\nlogin\notp\nfull\n' | ${lib.getExe bemenuPatched} -p "$entry") || exit 0
+      case "$field" in
+        password) exec kpass show -c "$entry" ;;
+        login) exec kpass show -c "$entry" username ;;
+        otp) exec kpass show -c "$entry" otp ;;
+        full) exec ${term} sh -c 'kpass show "$1" | ${editor} -' sh "$entry" ;;
+      esac
+    ''
   ];
 
   bookmarks = [
