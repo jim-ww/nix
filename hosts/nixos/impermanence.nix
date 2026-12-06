@@ -3,10 +3,12 @@
     enable = true;
     preserveAt."/persistent".users."${config.user}" = {
       directories = [
-        {
-          directory = ".gnupg";
-          mode = "0700";
-        }
+        /*
+          {
+            directory = ".gnupg";
+            mode = "0700";
+          }
+        */
         {
           directory = ".local/share/gnupg";
           mode = "0700";
@@ -70,19 +72,7 @@
             mode = "0700";
           }
           {
-            directory = ".config/transmission-remote-gtk";
-            mode = "0700";
-          }
-          {
-            directory = ".local/share/bash";
-            mode = "0700";
-          }
-          {
             directory = ".config/.wrangler";
-            mode = "0700";
-          }
-          {
-            directory = ".config/keepassxc";
             mode = "0700";
           }
           {
@@ -94,34 +84,26 @@
             mode = "0700";
           }
           {
-            directory = ".config/transmission";
-            mode = "0700";
-          }
-          {
             directory = ".config/gh";
             mode = "0700";
           }
           ".cache"
-          ".npm"
           ".librewolf"
-          ".steam"
           ".shared-ringdb"
           ".local/share/trash"
           ".local/share/direnv"
           ".local/share/umu"
           ".local/share/nihongo"
-          ".local/share/Steam"
           ".local/share/zathura"
           ".local/share/tealdeer"
-          ".local/state/nvim"
           ".local/share/pnpm"
           ".local/share/go"
-          ".local/share/zoxide"
           ".local/share/zsh"
           ".config/distrobox"
-          ".config/ttt"
           ".claude"
           "Downloads"
+          #".steam"
+          #".local/share/Steam"
         ];
         files = [
           {

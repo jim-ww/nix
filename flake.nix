@@ -107,7 +107,6 @@
         ./modules/user.nix
         ./modules/sops.nix
         ./modules/tlp.nix
-        # ./modules/nix-ld.nix
         ./modules/games.nix
         ./modules/vpn.nix
         ./modules/dns.nix

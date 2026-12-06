@@ -1,12 +1,12 @@
 { pkgs, ... }:
 {
   programs.gamemode.enable = true;
-  programs.gpu-screen-recorder.enable = true;
-
-  programs.gamescope = {
-    enable = true;
-    capSysNice = true;
-  };
+  /*
+    programs.gamescope = {
+      enable = true;
+      capSysNice = true;
+    };
+  */
 
   hardware.graphics.enable32Bit = true;
 
@@ -16,11 +16,13 @@
     pkgs.umu-launcher
   ];
 
-  programs.steam = {
-    enable = true;
-    # protontricks.enable = true;
-    extraCompatPackages = with pkgs; [
-      proton-ge-bin
-    ];
-  };
+  /*
+    programs.steam = {
+      enable = true;
+      # protontricks.enable = true;
+      extraCompatPackages = with pkgs; [
+        proton-ge-bin
+      ];
+    };
+  */
 }

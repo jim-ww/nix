@@ -22,7 +22,7 @@
         ./modules/rmpc
         ./modules/lf.nix
         ./modules/battery-low.nix
-        ./modules/librewolf
+        ./modules/librewolf.nix
         ./modules/jujutsu.nix
         ./modules/zathura.nix
         ./modules/direnv.nix

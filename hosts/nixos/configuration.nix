@@ -4,9 +4,9 @@
   ...
 }:
 {
+  programs.gpu-screen-recorder.enable = true;
   services.tailscale.enable = true;
   # programs.wshowkeys.enable = true;
-  # services.tailscale.enable = true;
 
   programs.dconf.enable = true;
 
