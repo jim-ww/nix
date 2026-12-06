@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, lib, ... }: {
   stylix.enable = true;
   stylix.targets.qt.enable = false;
   stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-terminal-dark.yaml"; # -dark / -terminal-dark
@@ -56,6 +56,25 @@
       popups = 15; # 12;
       terminal = 13; # 8; # 10;
     };
+  };
+
+  fonts.packages = with pkgs; [
+    dejavu_fonts
+    ipaexfont
+  ];
+  fonts.fontconfig.defaultFonts = {
+    monospace = lib.mkAfter [
+      "DejaVu Sans Mono"
+      "IPAexGothic"
+    ];
+    sansSerif = lib.mkAfter [
+      "DejaVu Sans"
+      "IPAexGothic"
+    ];
+    serif = lib.mkAfter [
+      "DejaVu Serif"
+      "IPAexMincho"
+    ];
   };
 
   stylix.icons = {
