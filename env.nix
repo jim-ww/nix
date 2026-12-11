@@ -82,8 +82,7 @@ in
         *.ogg=:*.ra=:*.wav=:*.oga=:*.opus=:*.spx=:*.xspf=:\
         *.md=:\
         *.pdf=:\
-        *.nix=
-      '';
+        *.nix=󱄅'';
     };
   };
   options = {
