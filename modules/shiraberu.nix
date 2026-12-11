@@ -1,13 +1,18 @@
 {
   services.shiraberu = {
     enable = true;
-    providers.default = [
-      "all"
-      "-brave"
-      "-reddit"
-      "-startpage"
-      "-yahoo"
-    ];
+    providers = {
+      videos = [ "all" ];
+      images = [ "all" ];
+      default = [
+        "ddg"
+        #"all"
+        #"-brave"
+        #"-reddit"
+        #"-startpage"
+        #"-yahoo"
+      ];
+    };
     timeout = "15s";
   };
 }

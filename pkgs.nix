@@ -70,4 +70,5 @@ with pkgs;
   godot
   tailcat
   fluidsynth
+  csound
 ]

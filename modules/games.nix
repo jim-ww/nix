@@ -1,12 +1,11 @@
 { pkgs, ... }:
 {
   programs.gamemode.enable = true;
-  /*
-    programs.gamescope = {
-      enable = true;
-      capSysNice = true;
-    };
-  */
+
+  programs.gamescope = {
+    enable = true;
+    capSysNice = true;
+  };
 
   hardware.graphics.enable32Bit = true;
 
