@@ -4,13 +4,13 @@
     enable = true;
     systemd.enable = true;
     settings = {
-      storage.password_cmd = "cat /run/secrets/kage-key";
-      attachments_dir = "${config.xdg.configHome}/kage/attachments";
-      avatars_disabled = true;
-      use_gpg = false;
-      use_keyring = false;
+      keyring_disabled = true;
       debug = true;
-      link_previews = true;
+      storage.password_cmd = "cat /run/secrets/kage-key";
+      media.attachments_dir = "${config.xdg.configHome}/kage/attachments";
+      media.avatars_disabled = true;
+      encryption.gpg_disabled = true;
+      chats.link_previews = true;
     };
     accounts = [
       {
