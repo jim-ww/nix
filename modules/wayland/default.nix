@@ -4,7 +4,7 @@
     ./mako.nix
     ./swayidle.nix
     ./cliphist.nix
-    ./bemenu
+    ./bemenu.nix
     ./wob.nix
   ];
 }

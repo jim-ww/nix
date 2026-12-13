@@ -196,7 +196,12 @@ rec {
   # up/down (shift+left/right jumps to top/bottom), same override as
   # ./bemenu.nix's programs.bemenu.package.
   bemenuPatched = pkgs.bemenu.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./bemenu/bemenu-leftright-page.patch ];
+    postPatch = (old.postPatch or "") + ''
+      sed -i \
+        -e 's/BM_KEY_SHIFT ? BM_KEY_UP : BM_KEY_LEFT/BM_KEY_SHIFT ? BM_KEY_SHIFT_PAGE_UP : BM_KEY_PAGE_UP/' \
+        -e 's/BM_KEY_SHIFT ? BM_KEY_DOWN : BM_KEY_RIGHT/BM_KEY_SHIFT ? BM_KEY_SHIFT_PAGE_DOWN : BM_KEY_PAGE_DOWN/' \
+        lib/renderers/wayland/wayland.c
+    '';
   });
 
   # upstream only wires scroll-to-command up to the deprecated
