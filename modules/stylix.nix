@@ -47,7 +47,7 @@
       # package = pkgs.dejavu_fonts;
     };
     emoji = {
-      package = pkgs.noto-fonts-monochrome-emoji;
+      package = pkgs.noto-fonts-color-emoji;
       name = "Noto Emoji";
     };
     sizes = {

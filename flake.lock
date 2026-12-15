@@ -602,11 +602,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797253857,
-        "narHash": "sha256-kvG6d2/WBp7mCH7SCr7/yBsfL7J+/0AIoZGqqhTJuPk=",
+        "lastModified": 1797463567,
+        "narHash": "sha256-pqNkUc/GTsGtH6iJBBJnmXwD3K60SifLFpYRYhA4aic=",
         "owner": "jim-ww",
         "repo": "kage",
-        "rev": "096450b262f8b32c502abf5e413c5e60cf64a15d",
+        "rev": "e4fe832a0665c1ee3d72af81b5ddff09399e91cf",
         "type": "github"
       },
       "original": {
