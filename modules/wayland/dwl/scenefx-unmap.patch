@@ -1,0 +1,42 @@
+--- a/dwl.c
++++ b/dwl.c
+@@ -3712,6 +3712,9 @@
+ 	c->image_capture_scene = NULL;
+ 	c->image_capture_source = NULL;
+ 	wlr_scene_node_destroy(&c->scene->node);
++	/* children of c->scene, freed with it */
++	c->shadow = NULL;
++	c->round_border = NULL;
+ 	client_surface(c)->data = NULL;
+ 	printstatus();
+ 	motionnotify(0, NULL, 0, 0, 0, 0);
+@@ -4112,6 +4115,9 @@
+ void
+ update_client_corner_radius(Client *c)
+ {
++	if (!client_surface(c) || !client_surface(c)->mapped)
++		return;
++
+ 	if (corner_radius && c->round_border) {
+ 		int radius = c->corner_radius + c->bw;
+ 		if ((corner_radius_only_floating && !c->isfloating) || c->isfullscreen) {
+@@ -4159,6 +4165,9 @@
+ 	int has_shadow_enabled = 1;
+ 	const float *color;
+ 
++	if (!client_surface(c) || !client_surface(c)->mapped)
++		return;
++
+ 	if (!shadow || !c->shadow) {
+ 		return;
+ 	}
+@@ -4193,6 +4202,9 @@
+ void
+ update_client_focus_decorations(Client *c, int focused, int urgent)
+ {
++	if (!client_surface(c) || !client_surface(c)->mapped)
++		return;
++
+ 	if (corner_radius > 0 && c->round_border) {
+ 		const float *color = urgent ? urgentcolor : (focused ? focuscolor : bordercolor);
+ 		if (smartborders && !urgent && nvisible_on(c->mon) <= 1)
