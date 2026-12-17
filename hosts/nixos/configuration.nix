@@ -57,7 +57,6 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  powerManagement.powertop.enable = true;
   zramSwap.enable = true;
 
   networking.networkmanager.enable = true;
