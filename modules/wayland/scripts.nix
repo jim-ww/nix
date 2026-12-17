@@ -481,9 +481,34 @@ rec {
         done
   '';
 
+  dic =
+    let
+      db = "${pkgs.dictdDBs.mueller_eng2rus_pkg}/share/dictd";
+      conf = pkgs.writeText "dictd.conf" ''
+        database mueller { data "${db}/mueller-base.dict.dz" index "${db}/mueller-base.index" }
+      '';
+    in
+    pkgs.writeShellScriptBin "dic" ''
+      [ -n "$*" ] || { echo "usage: dic <english word>" >&2; exit 1; }
+      printf 'DEFINE mueller "%s"\r\nQUIT\r\n' "''${*//\"/}" \
+        | ${pkgs.dict}/sbin/dictd -i -c ${conf} --locale C.UTF-8 2>/dev/null \
+        | ${lib.getExe pkgs.gawk} '
+            { sub(/\r$/, "") }
+            /^552 / { print "no match" > "/dev/stderr"; exit 1 }
+            /^151 / { on = 1; next }
+            /^\.$/ { on = 0 }
+            on
+          '
+    '';
+
   translator = pkgs.writeShellScriptBin "wl-translate" ''
     text=$(${lib.getExe bemenuPatched} -p "translate:" < /dev/null)
     [ -n "$text" ] || exit 0
+
+    if [[ $text =~ ^[A-Za-z][A-Za-z\'-]*$ ]] && result=$(${lib.getExe dic} "$text" 2>/dev/null); then
+      printf '%s\n' "$result" | ${lib.getExe bemenuPatched} -p "$text:" > /dev/null
+      exit 0
+    fi
 
     to=ru
     LC_ALL=C.UTF-8 ${lib.getExe pkgs.gnugrep} -q '[А-яЁё]' <<< "$text" && to=en

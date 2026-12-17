@@ -536,6 +536,7 @@ in
         pulsemixer
         dwlbPatched
         wl.record
+        wl.dic
       ];
 
       programs.swaylock.enable = true;
