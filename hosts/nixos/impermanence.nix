@@ -1,4 +1,6 @@
 { config, ... }: {
+  systemd.tmpfiles.rules = [ "d /mnt 0755 root root -" ];
+
   preservation = {
     enable = true;
     preserveAt."/persistent".users."${config.user}" = {
