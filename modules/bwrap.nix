@@ -208,9 +208,9 @@ let
     cwdBind = true;
   };
 
-  bwrapGame = pkgs.writeShellScriptBin "bwrap-game" ''
+  bwrapUmu = pkgs.writeShellScriptBin "bwrap-umu" ''
     if [ "$#" -eq 0 ]; then
-      echo "usage: cd ~/Games/<game> && bwrap-game <game.exe | setup.exe | winetricks ...> [args]" >&2
+      echo "usage: cd ~/Games/<game> && bwrap-umu <game.exe | setup.exe | winetricks ...> [args]" >&2
       exit 1
     fi
     REAL_PWD="$(realpath "$PWD")"
@@ -223,7 +223,7 @@ let
 
     GAMES_DIR="$(realpath "$HOME/Games")"
     UMU_DIR="$GAMES_DIR/umu"
-    GAME_HOME="$HOME/.cache/sandbox-game"
+    GAME_HOME="$HOME/.cache/sandbox-umu"
     GAME_ROOT="$REAL_PWD"
     GAME_NAME=""
     case "$REAL_PWD/" in
@@ -330,6 +330,6 @@ in
     bwrap
     bwrapCwd
     bwrapCwdOffline
-    bwrapGame
+    bwrapUmu
   ];
 }
