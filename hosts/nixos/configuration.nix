@@ -44,6 +44,9 @@
     noto-fonts-cjk-sans # clean/readable japanese font
   ];
 
+  nix.settings.min-free = 5 * 1024 * 1024 * 1024;
+  nix.settings.max-free = 20 * 1024 * 1024 * 1024;
+
   nixpkgs.config.allowUnfree = true;
 
   powerManagement.powertop.enable = true;
