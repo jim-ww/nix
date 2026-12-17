@@ -255,7 +255,6 @@ let
       "org.freedesktop.Notifications"
       "org.freedesktop.portal.Desktop"
       "org.freedesktop.ScreenSaver"
-      "com.feralinteractive.GameMode"
     ]}
 
     EXTRA_ARGS=()
@@ -277,7 +276,7 @@ let
     done < <(compgen -e)
     EXTRA_ARGS+=(--setenv WINEPREFIX "$PREFIX")
 
-    ${pkgs.bubblewrap}/bin/bwrap \
+    ${pkgs.gamemode}/bin/gamemoderun ${pkgs.bubblewrap}/bin/bwrap \
       --ro-bind /nix /nix \
       --ro-bind /etc /etc \
       --ro-bind /sys /sys \
