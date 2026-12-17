@@ -71,7 +71,7 @@ in
         backup-personal = ''tmux new -s backup "set -o pipefail; tar -cf - ${home}/Archive/personal | zstd -9 -T0 | ${lib.getExe pkgs.pv} | age -p -o ${home}/Downloads/backup-$(date +%Y%m%d).tar.zst.age && echo 'backup completed successfully' || echo 'backup FAILED'; read"'';
         notifs = "makoctl history";
         bar-restart = "systemctl --user restart dwlb wl-status";
-        trcli = "transmission-cli";
+        trcli = "mkdir -p ~/Downloads/torrent && transmission-cli -w ~/Downloads/torrent";
         trcli-rmt = ''transmission-remote $(cat /run/secrets/transmission-rpc-addr) -n "$(cat /run/secrets/transmission-rpc-user):$(cat /run/secrets/transmission-rpc-pass)"'';
         wg-update-ip = ''sed -i "s/ip = \"[^\"]*\"/ip = \"$(wl-paste)\"/" $NH_FLAKE/modules/wireguard.nix'';
         wg-clear-ip = ''sed -i "s/ip = \"[^\"]*\"/ip = \"\"/" $NH_FLAKE/modules/wireguard.nix'';
