@@ -53,7 +53,7 @@ let
     ;
 
   calculator = [ (lib.getExe wl.calculator) ];
-  translator = null; # fix and after use:  [ (lib.getExe wl.translator) ];
+  translator = [ (lib.getExe wl.translator) ];
 
   screenOn = [
     (lib.getExe' pkgs.wlopm "wlopm")
@@ -223,7 +223,7 @@ let
         { MODKEY,       XKB_KEY_t,          spawn,            CMD("foot", "--title=term-float") },
 
         ${lib.optionalString (translator != null) ''
-          { MODKEY|SHIFT, XKB_KEY_t,          spawn,            ${cCmd translator} },
+          { MODKEY,       XKB_KEY_y,          spawn,            ${cCmd translator} },
         ''}
 
         { MODKEY,       XKB_KEY_e,          spawn,            ${cCmd fileManager} },

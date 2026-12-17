@@ -485,11 +485,15 @@ rec {
     text=$(${lib.getExe bemenuPatched} -p "translate:" < /dev/null)
     [ -n "$text" ] || exit 0
 
-    if ! result=$(gtr "$text" 2>&1); then
+    to=ru
+    LC_ALL=C.UTF-8 ${lib.getExe pkgs.gnugrep} -q '[А-яЁё]' <<< "$text" && to=en
+
+    if ! result=$(printf '%s' "$text" | gtr -json -t "$to" 2>&1); then
       printf '%s\n' "$result" | ${lib.getExe bemenuPatched} -p "translate failed:" > /dev/null
       exit 1
     fi
 
+    result=$(${lib.getExe pkgs.jq} -r .text <<< "$result")
     printf '%s' "$result" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
     printf '%s\n' "$result" | ${lib.getExe bemenuPatched} -p "translate:" > /dev/null
   '';
