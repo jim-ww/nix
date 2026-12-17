@@ -26,7 +26,10 @@
         ignoreDups = true;
       };
 
-      autosuggestion.enable = true;
+      autosuggestion = {
+        enable = true;
+        strategy = [ ];
+      };
       syntaxHighlighting = {
         enable = true;
         highlighters = [
@@ -71,6 +74,9 @@
         bindkey '^[[1;3C' forward-word
         bindkey '^[[1;5D' backward-word
         bindkey '^[[1;3D' backward-word
+
+        ${builtins.readFile ./zsh-autosuggest.zsh}
+        ZSH_AUTOSUGGEST_STRATEGY=(history_existing)
 
         PROMPT='%B%(?.%F{green}.%F{red})ジ%f%b %B%F{cyan}%1~%f%b '
       '';
