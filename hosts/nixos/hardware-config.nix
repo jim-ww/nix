@@ -20,6 +20,7 @@
   boot.loader.grub.enable = true;
   boot.loader.grub.efiSupport = true;
   boot.loader.grub.efiInstallAsRemovable = true;
+  boot.loader.grub.configurationLimit = 10;
   boot.loader.timeout = 2;
 
   boot.initrd.availableKernelModules = [
