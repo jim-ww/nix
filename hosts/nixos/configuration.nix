@@ -52,7 +52,7 @@
   programs.nh = {
     enable = true;
     clean.enable = true;
-    clean.extraArgs = "--keep 5 --keep-since 7d";
+    clean.extraArgs = "--keep 5 --keep-since 7d"; # always keeps last 5 generations, deletes rest older than 7d
   };
 
   nixpkgs.config.allowUnfree = true;
