@@ -260,6 +260,7 @@ let
         { MODKEY|SHIFT, XKB_KEY_c,          spawn,            ${cCmd clipboard} },
         { 0,             XKB_KEY_Print,      spawn,            ${cCmd screenshot} },
         { MODKEY,        XKB_KEY_Print,      spawn,            ${cCmd screenshotFull} },
+        { SHIFT,         XKB_KEY_Print,      spawn,            ${cCmd [ (lib.getExe wl.record) ]} },
 
         ${lib.optionalString (screenOn != null) ''
           { MODKEY,       XKB_KEY_F1,         spawn,            ${cCmd screenOn} },

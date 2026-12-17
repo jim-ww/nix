@@ -303,7 +303,7 @@ rec {
     mkfifo "$fifo"
     exec 3<>"$fifo"
 
-    order=(mpd audio time battery)
+    order=(rec mpd audio time battery)
     declare -A blocks=()
 
     render() {
@@ -431,6 +431,27 @@ rec {
       blocks[$name]="$text"
       render
     done
+  '';
+
+  record = pkgs.writeShellScriptBin "wl-record" ''
+    if ${lib.getExe' pkgs.procps "pkill"} -INT -x gpu-screen-recorder; then
+      exit 0
+    fi
+
+    fifo="''${XDG_RUNTIME_DIR:-/tmp}/wl-status.fifo"
+    bar() {
+      ${lib.getExe' pkgs.coreutils "timeout"} 1 sh -c 'printf "rec\t%s\n" "$1" > "$2"' sh "$1" "$fifo"
+    }
+
+    out="${home}/Videos/rec_$(date +%d-%m-%Y-T%H-%M-%S).mkv"
+    bar "^lm($0)^fg(${base16.base08})$(printf '\uf111')^fg(${base16.base05}) rec^lm()"
+    gpu-screen-recorder -w screen -f 60 -s 1280x720 -k h264 -q medium -a default_output -ac opus -ab 64 -o "$out"
+    bar ""
+    if [ -s "$out" ]; then
+      ${lib.getExe pkgs.libnotify} "recording saved" "$out"
+    else
+      ${lib.getExe pkgs.libnotify} -u critical "recording failed"
+    fi
   '';
 
   calculator = pkgs.writeShellScriptBin "wl-calculator" ''
