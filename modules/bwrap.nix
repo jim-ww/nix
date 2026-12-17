@@ -270,13 +270,13 @@ let
     for d in /dev/dri /dev/input /dev/ntsync /dev/hidraw* /dev/nvidia*; do
       [ -e "$d" ] && EXTRA_ARGS+=(--dev-bind "$d" "$d")
     done
-    while IFS= read -r v; do
+    while IFS='=' read -r -d "" v _; do
       case "$v" in
         GAMEID | STORE | PROTONPATH | UMU_* | PROTON_* | DXVK_* | VKD3D_* | WINE* | MANGOHUD* | SDL_* | LC_* | __GL_* | MESA_* | RADV_*)
           EXTRA_ARGS+=(--setenv "$v" "''${!v}")
           ;;
       esac
-    done < <(compgen -e)
+    done < <(env -0)
     EXTRA_ARGS+=(--setenv WINEPREFIX "$PREFIX")
 
     ${pkgs.gamemode}/bin/gamemoderun ${pkgs.bubblewrap}/bin/bwrap \
