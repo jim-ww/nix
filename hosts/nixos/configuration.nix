@@ -35,7 +35,7 @@
   services.gvfs.enable = true; # also pulls in udisks2
   services.fstrim.enable = true;
   services.fwupd.enable = true; # firmware updates, only applied by hand: fwupdmgr update
-  services.journald.extraConfig = "SystemMaxUse=1G"; # /var/log lives in /state
+  services.journald.settings.Journal.SystemMaxUse = "1G"; # /var/log lives in /state
 
   environment.systemPackages = config.packages;
   environment.variables = config.env;
