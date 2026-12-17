@@ -34,6 +34,7 @@
   services.gvfs.enable = true; # also pulls in udisks2
   services.fstrim.enable = true;
   services.fwupd.enable = true;
+  services.journald.extraConfig = "SystemMaxUse=1G";
 
   environment.systemPackages = config.packages;
   environment.variables = config.env;
