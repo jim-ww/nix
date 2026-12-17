@@ -92,6 +92,7 @@ in
         restic = "restic --password-command 'sudo cat /run/secrets/restic-repo-password'";
         # shardic = "shardic --providers $(cat /run/secrets/shardic-providers)";
         snapshots-size = "sudo btrfs filesystem du -s /persistent/.snapshots/*/snapshot";
+        snapshots-sync = "sudo btrfs subvolume sync /persistent";
         snapshots-purge = "sudo snapper -c persistent delete --sync $(sudo snapper -c persistent --csvout list --columns number | tail -n +3)";
         jrnl = ''SOPS_AGE_KEY="$(sudo cat $SOPS_AGE_KEY_FILE)" sops ${home}/Documents/journal.md.age'';
         dns-fallback = "resolvectl dns wlo1 1.1.1.1";
