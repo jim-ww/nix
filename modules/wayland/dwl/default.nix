@@ -499,6 +499,7 @@ in
         pamixer
         pulsemixer
         dwlbPatched
+        wl.record
       ];
 
       programs.swaylock.enable = true;

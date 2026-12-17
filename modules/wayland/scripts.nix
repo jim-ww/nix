@@ -434,6 +434,7 @@ rec {
   '';
 
   record = pkgs.writeShellScriptBin "wl-record" ''
+    trap : INT
     if ${lib.getExe' pkgs.procps "pkill"} -INT -x gpu-screen-recorder; then
       exit 0
     fi

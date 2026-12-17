@@ -65,7 +65,7 @@ in
         "7z" = "7zz";
         transcribe-translate-jp = "whisperx --device cpu --model base --compute_type int8 --language ja --output_format srt --output_dir . --no_align --task translate";
         busybox = lib.getExe pkgs.busybox;
-        record = ''gpu-screen-recorder -w screen -f 60 -s 1280x720 -k h264 -q medium -a default_output -ac opus -ab 64 -o "${videosDir}/rec_$(date +%d-%m-%Y-T%H-%M-%S).mkv"''; # ''wf-recorder -a --audio-backend=pipewire -c hevc_vaapi -d /dev/dri/renderD128 -p qp=28 -C libopus -f "${videosDir}/rec_$(date +%d-%m-%Y-T%H-%M-%S).mkv"'';
+        record = "wl-record"; # ''wf-recorder -a --audio-backend=pipewire -c hevc_vaapi -d /dev/dri/renderD128 -p qp=28 -C libopus -f "${videosDir}/rec_$(date +%d-%m-%Y-T%H-%M-%S).mkv"'';
         mount-personal = "mkdir -p ~/Archive/personal && gocryptfs ~/Archive/personal_enc ~/Archive/personal";
         umount-personal = "umount ~/Archive/personal";
         backup-personal = ''tmux new -s backup "set -o pipefail; tar -cf - ${home}/Archive/personal | zstd -9 -T0 | ${lib.getExe pkgs.pv} | age -p -o ${home}/Downloads/backup-$(date +%Y%m%d).tar.zst.age && echo 'backup completed successfully' || echo 'backup FAILED'; read"'';
