@@ -16,6 +16,7 @@
     TIMELINE_LIMIT_WEEKLY = 4;
   };
 
+  # monthly checksum check, catches silent disk corruption
   services.btrfs.autoScrub = {
     enable = true;
     fileSystems = [ "/persistent" ];
