@@ -224,23 +224,26 @@ let
     GAMES_DIR="$(realpath "$HOME/Games")"
     UMU_DIR="$GAMES_DIR/umu"
     GAME_HOME="$HOME/.cache/sandbox-game"
+    GAME_ROOT="$REAL_PWD"
+    GAME_NAME=""
+    case "$REAL_PWD/" in
+      "$UMU_DIR"/*)
+        echo "run from the game directory, not from $UMU_DIR" >&2
+        exit 1
+        ;;
+      "$GAMES_DIR"/?*/)
+        GAME_NAME="''${REAL_PWD#"$GAMES_DIR"/}"
+        GAME_NAME="''${GAME_NAME%%/*}"
+        GAME_ROOT="$GAMES_DIR/$GAME_NAME"
+        ;;
+    esac
     if [ -n "''${WINEPREFIX:-}" ]; then
       PREFIX="$(realpath -m "''${WINEPREFIX/#\~/$HOME}")"
+    elif [ -n "$GAME_NAME" ]; then
+      PREFIX="$UMU_DIR/$GAME_NAME"
     else
-      case "$REAL_PWD/" in
-        "$UMU_DIR"/*)
-          echo "run from the game directory, not from $UMU_DIR, or set WINEPREFIX" >&2
-          exit 1
-          ;;
-        "$GAMES_DIR"/?*/)
-          GAME_NAME="''${REAL_PWD#"$GAMES_DIR"/}"
-          PREFIX="$UMU_DIR/''${GAME_NAME%%/*}"
-          ;;
-        *)
-          echo "run from inside $GAMES_DIR/<game>, or set WINEPREFIX" >&2
-          exit 1
-          ;;
-      esac
+      echo "run from inside $GAMES_DIR/<game>, or set WINEPREFIX" >&2
+      exit 1
     fi
     case "$PREFIX" in
       "$UMU_DIR"/*) ;;
@@ -314,8 +317,8 @@ let
       --ro-bind-try "$HOME/Downloads" "$HOME/Downloads" \
       --bind "$UMU_DIR" "$UMU_DIR" \
       --bind "$HOME/.local/share/umu" "$HOME/.local/share/umu" \
-      --bind "$PWD" "$PWD" \
-      --chdir "$PWD" \
+      --bind "$GAME_ROOT" "$GAME_ROOT" \
+      --chdir "$REAL_PWD" \
       "''${GUI_ARGS[@]}" \
       "''${EXTRA_ARGS[@]}" \
       -- \
