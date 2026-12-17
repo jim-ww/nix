@@ -322,8 +322,56 @@ let
 
   fcitx5 = config.i18n.inputMethod.package;
 
-  guardX = bin: cmd: "${pkgs.procps}/bin/pgrep -x ${bin} >/dev/null || ${cmd} &";
   guardF = pattern: cmd: "${pkgs.procps}/bin/pgrep -f '${pattern}' >/dev/null || ${cmd} &";
+
+  sessionService =
+    {
+      exec,
+      unit ? { },
+      service ? { },
+    }:
+    {
+      Unit = {
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+      }
+      // unit;
+      Service = {
+        ExecStart = exec;
+        Restart = "on-failure";
+        RestartSec = 2;
+      }
+      // service;
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+  sessionServices = {
+    dwlb = sessionService {
+      exec = "${lib.getExe dwlbPatched} -font \"monospace,Symbols Nerd Font Mono:size=11\" -ipc -custom-title -hide-vacant-tags -vertical-padding 0 -active-fg-color \"#${base16.base00}\" -active-bg-color \"#${base16.base0C}\" -occupied-fg-color \"#${base16.base05}\" -occupied-bg-color \"#${base16.base02}\" -inactive-fg-color \"#${base16.base04}\" -inactive-bg-color \"#${base16.base01}\" -urgent-fg-color \"#${base16.base00}\" -urgent-bg-color \"#${base16.base08}\" -middle-bg-color \"#${base16.base00}\" -middle-bg-color-selected \"#${base16.base01}\"";
+    };
+    wl-status = sessionService {
+      exec = lib.getExe wl.status;
+      unit.After = [
+        "graphical-session.target"
+        "dwlb.service"
+      ];
+      service.ExecStartPre = "${lib.getExe' pkgs.coreutils "sleep"} 1";
+    };
+    mako = sessionService {
+      exec = lib.getExe pkgs.mako;
+      service = {
+        Type = "dbus";
+        BusName = "org.freedesktop.Notifications";
+      };
+    };
+    wl-wallpaper-daemon = sessionService { exec = lib.getExe wl.wallpaperDaemon; };
+    wl-clip-persist = sessionService {
+      exec = "${lib.getExe' pkgs.wl-clip-persist "wl-clip-persist"} --clipboard regular";
+    };
+    polkit-agent = sessionService {
+      exec = "${pkgs.mate-polkit}/libexec/polkit-mate-authentication-agent-1";
+    };
+  };
 
   startup = pkgs.writeShellScript "dwl-startup" (
     lib.concatStringsSep "\n" [
@@ -340,20 +388,10 @@ let
       # to it so starting that pulls it in instead.
       "systemctl --user start --no-block dwl-session.target"
 
-      (guardX "dwlb" "${lib.getExe dwlbPatched} -font \"monospace,Symbols Nerd Font Mono:size=11\" -ipc -custom-title -hide-vacant-tags -vertical-padding 0 -active-fg-color \"#${base16.base00}\" -active-bg-color \"#${base16.base0C}\" -occupied-fg-color \"#${base16.base05}\" -occupied-bg-color \"#${base16.base02}\" -inactive-fg-color \"#${base16.base04}\" -inactive-bg-color \"#${base16.base01}\" -urgent-fg-color \"#${base16.base00}\" -urgent-bg-color \"#${base16.base08}\" -middle-bg-color \"#${base16.base00}\" -middle-bg-color-selected \"#${base16.base01}\"")
-
-      "sleep 1"
-
-      (guardX "mako" (lib.getExe pkgs.mako))
-      (guardF "wl-wallpaper-daemon" (lib.getExe wl.wallpaperDaemon))
-      (guardX "wl-status" (lib.getExe wl.status))
-
       "cliphist wipe &"
       # (guardX "keepassxc" "${lib.getExe pkgs.keepassxc} --minimized")
       (guardF "${lib.getExe pkgs.lf} -server" "${lib.getExe pkgs.lf} -server")
-      (guardX "fcitx5" (lib.getExe' fcitx5 "fcitx5"))
-      (guardX "wl-clip-persist" "${lib.getExe' pkgs.wl-clip-persist "wl-clip-persist"} --clipboard regular")
-      (guardX "polkit-mate-authentication-agent" "${pkgs.mate-polkit}/libexec/polkit-mate-authentication-agent-1")
+      "${lib.getExe' fcitx5 "fcitx5"} -d --replace"
     ]
   );
 
@@ -480,6 +518,8 @@ in
   hm =
     { pkgs, lib, ... }:
     {
+      systemd.user.services = sessionServices;
+
       systemd.user.targets."dwl-session" = {
         Unit = {
           Description = "dwl compositor session";
