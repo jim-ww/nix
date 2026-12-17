@@ -196,10 +196,10 @@ let
 
         { MODKEY,       XKB_KEY_q,          spawn,            ${cCmd [ term ]} },
         { MODKEY|SHIFT, XKB_KEY_q,          spawn,            CMD("sh", "-c", "nix-shell -p st fish --run 'st fish'") },
-        { MODKEY,       XKB_KEY_t,          spawn,            CMD("foot", "--title=term-float") },
+        { MODKEY,       XKB_KEY_y,          spawn,            CMD("foot", "--title=term-float") },
 
         ${lib.optionalString (translator != null) ''
-          { MODKEY,       XKB_KEY_y,          spawn,            ${cCmd translator} },
+          { MODKEY,       XKB_KEY_t,          spawn,            ${cCmd translator} },
         ''}
 
         { MODKEY,       XKB_KEY_e,          spawn,            ${cCmd fileManager} },

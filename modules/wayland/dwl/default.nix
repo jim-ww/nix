@@ -10,10 +10,6 @@ let
 
   term = "foot";
 
-  # all WM-agnostic helper scripts and spawn actions (wallpaper tools,
-  # status bar, calculator/translator, screenshot, launcher, etc.) live
-  # alongside the other shared wayland modules instead of here, so they
-  # can be reused if this ever switches away from dwl.
   wl = import ../scripts.nix {
     inherit
       pkgs
