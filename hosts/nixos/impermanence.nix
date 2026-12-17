@@ -15,7 +15,6 @@
         }
         "Archive"
         "Documents"
-        "Games"
         "Music"
         "Pictures"
         "Projects"
@@ -102,6 +101,7 @@
           ".config/distrobox"
           ".claude"
           "Downloads"
+          "Games"
           #".steam"
           #".local/share/Steam"
         ];
