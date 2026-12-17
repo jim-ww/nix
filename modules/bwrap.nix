@@ -210,7 +210,7 @@ let
 
   bwrapGame = pkgs.writeShellScriptBin "bwrap-game" ''
     if [ "$#" -eq 0 ]; then
-      echo "usage: bwrap-game <game.exe | winetricks ...> [args]" >&2
+      echo "usage: cd ~/Games/<game> && bwrap-game <game.exe | setup.exe | winetricks ...> [args]" >&2
       exit 1
     fi
     REAL_PWD="$(realpath "$PWD")"
@@ -221,10 +221,27 @@ let
         ;;
     esac
 
-    UMU_DIR="$HOME/Games/umu"
+    GAMES_DIR="$(realpath "$HOME/Games")"
+    UMU_DIR="$GAMES_DIR/umu"
     GAME_HOME="$HOME/.cache/sandbox-game"
-    PREFIX="''${WINEPREFIX:-$UMU_DIR/umu-default}"
-    PREFIX="''${PREFIX/#\~/$HOME}"
+    if [ -n "''${WINEPREFIX:-}" ]; then
+      PREFIX="$(realpath -m "''${WINEPREFIX/#\~/$HOME}")"
+    else
+      case "$REAL_PWD/" in
+        "$UMU_DIR"/*)
+          echo "run from the game directory, not from $UMU_DIR, or set WINEPREFIX" >&2
+          exit 1
+          ;;
+        "$GAMES_DIR"/?*/)
+          GAME_NAME="''${REAL_PWD#"$GAMES_DIR"/}"
+          PREFIX="$UMU_DIR/''${GAME_NAME%%/*}"
+          ;;
+        *)
+          echo "run from inside $GAMES_DIR/<game>, or set WINEPREFIX" >&2
+          exit 1
+          ;;
+      esac
+    fi
     case "$PREFIX" in
       "$UMU_DIR"/*) ;;
       *)
@@ -295,6 +312,7 @@ let
       --setenv XDG_CACHE_HOME "$HOME/.cache" \
       --bind "$GAME_HOME" "$HOME" \
       --ro-bind-try "$HOME/Games" "$HOME/Games" \
+      --ro-bind-try "$HOME/Downloads" "$HOME/Downloads" \
       --bind "$UMU_DIR" "$UMU_DIR" \
       --bind "$HOME/.local/share/umu" "$HOME/.local/share/umu" \
       --bind "$PWD" "$PWD" \
