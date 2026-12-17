@@ -38,7 +38,7 @@ in
 
       NIXPKGS_ACCEPT_ANDROID_SDK_LICENSE = 1;
       WRANGLER_SEND_METRICS = "false";
-      WINEPREFIX = "~/Games/umu/umu-default";
+      WINEPREFIX = "${home}/Games/umu/umu-default";
       OLLAMA_NOHISTORY = 1;
 
       SHARDIC_KEY_FILE = "/run/secrets/shardic-key";
