@@ -91,7 +91,7 @@ let
     ''--ro-bind-try "$HOME/.bash_profile" "$HOME/.bash_profile"''
   ];
 
-  guiPreamble = ''
+  mkGuiPreamble = talk: ''
     RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     WAYLAND_SOCK="$RUNTIME_DIR/''${WAYLAND_DISPLAY:-wayland-1}"
     DBUS_PROXY_SOCKET="$RUNTIME_DIR/bwrap-dbus-$$"
@@ -99,8 +99,7 @@ let
     ${pkgs.xdg-dbus-proxy}/bin/xdg-dbus-proxy \
       "$DBUS_SESSION_BUS_ADDRESS" "$DBUS_PROXY_SOCKET" \
       --filter \
-      --talk=org.freedesktop.Notifications \
-      --talk=org.freedesktop.portal.Desktop &
+      ${pkgs.lib.concatMapStrings (n: "--talk=${n} ") talk}&
     DBUS_PROXY_PID=$!
     trap 'kill "$DBUS_PROXY_PID" 2>/dev/null; rm -f "$DBUS_PROXY_SOCKET"' EXIT
     for _ in $(seq 1 50); do [ -S "$DBUS_PROXY_SOCKET" ] && break; sleep 0.1; done
@@ -121,6 +120,11 @@ let
       GUI_ARGS+=(--ro-bind "$XAUTHORITY" "$XAUTHORITY" --setenv XAUTHORITY "$XAUTHORITY")
     fi
   '';
+
+  guiPreamble = mkGuiPreamble [
+    "org.freedesktop.Notifications"
+    "org.freedesktop.portal.Desktop"
+  ];
 
   mkBwrap =
     {
@@ -203,11 +207,106 @@ let
     net = false;
     cwdBind = true;
   };
+
+  bwrapGame = pkgs.writeShellScriptBin "bwrap-game" ''
+    if [ "$#" -eq 0 ]; then
+      echo "usage: bwrap-game <game.exe | winetricks ...> [args]" >&2
+      exit 1
+    fi
+    if [ "$PWD" = "$HOME" ]; then
+      echo "refusing to bind-mount your entire home directory into the sandbox; cd into the game directory first" >&2
+      exit 1
+    fi
+
+    UMU_DIR="$HOME/Games/umu"
+    GAME_HOME="$HOME/.cache/sandbox-game"
+    PREFIX="''${WINEPREFIX:-$UMU_DIR/umu-default}"
+    PREFIX="''${PREFIX/#\~/$HOME}"
+    case "$PREFIX" in
+      "$UMU_DIR"/*) ;;
+      *)
+        echo "WINEPREFIX must be inside $UMU_DIR" >&2
+        exit 1
+        ;;
+    esac
+    mkdir -p "$GAME_HOME" "$PREFIX" "$HOME/.local/share/umu"
+
+    ${mkGuiPreamble [
+      "org.freedesktop.Notifications"
+      "org.freedesktop.portal.Desktop"
+      "org.freedesktop.ScreenSaver"
+      "com.feralinteractive.GameMode"
+    ]}
+
+    EXTRA_ARGS=()
+    if [ -S "$RUNTIME_DIR/pipewire-0" ]; then
+      EXTRA_ARGS+=(--ro-bind "$RUNTIME_DIR/pipewire-0" "$RUNTIME_DIR/pipewire-0")
+    fi
+    if [ -S "$RUNTIME_DIR/pulse/native" ]; then
+      EXTRA_ARGS+=(--ro-bind "$RUNTIME_DIR/pulse/native" "$RUNTIME_DIR/pulse/native" --setenv PULSE_SERVER "unix:$RUNTIME_DIR/pulse/native")
+    fi
+    for d in /dev/dri /dev/input /dev/ntsync /dev/hidraw* /dev/nvidia*; do
+      [ -e "$d" ] && EXTRA_ARGS+=(--dev-bind "$d" "$d")
+    done
+    while IFS= read -r v; do
+      case "$v" in
+        GAMEID | STORE | PROTONPATH | UMU_* | PROTON_* | DXVK_* | VKD3D_* | WINE* | MANGOHUD* | SDL_* | LC_* | __GL_* | MESA_* | RADV_*)
+          EXTRA_ARGS+=(--setenv "$v" "''${!v}")
+          ;;
+      esac
+    done < <(compgen -e)
+    EXTRA_ARGS+=(--setenv WINEPREFIX "$PREFIX")
+
+    ${pkgs.bubblewrap}/bin/bwrap \
+      --ro-bind /nix /nix \
+      --ro-bind /etc /etc \
+      --ro-bind /sys /sys \
+      --ro-bind /run/current-system /run/current-system \
+      --ro-bind /run/systemd/resolve /run/systemd/resolve \
+      --ro-bind-try /run/opengl-driver /run/opengl-driver \
+      --ro-bind-try /run/opengl-driver-32 /run/opengl-driver-32 \
+      --ro-bind-try /run/udev /run/udev \
+      --ro-bind /usr /usr \
+      --symlink /usr/lib /lib \
+      --symlink /usr/lib64 /lib64 \
+      --symlink /usr/sbin /sbin \
+      --dir /bin \
+      --symlink /usr/bin/env /bin/env \
+      --symlink ${pkgs.bash}/bin/sh /bin/sh \
+      --proc /proc \
+      --dev /dev \
+      --tmpfs /dev/shm \
+      --tmpfs /tmp \
+      --unshare-user \
+      --unshare-pid \
+      --unshare-uts \
+      --unshare-cgroup-try \
+      --die-with-parent \
+      --new-session \
+      --hostname sandbox \
+      --clearenv \
+      --setenv PATH "/etc/profiles/per-user/${config.user}/bin:/run/current-system/sw/bin:/usr/bin" \
+      --setenv HOME "$HOME" \
+      --setenv USER "$USER" \
+      --setenv LANG "$LANG" \
+      --setenv XDG_CACHE_HOME "$HOME/.cache" \
+      --bind "$GAME_HOME" "$HOME" \
+      --ro-bind-try "$HOME/Games" "$HOME/Games" \
+      --bind "$UMU_DIR" "$UMU_DIR" \
+      --bind "$HOME/.local/share/umu" "$HOME/.local/share/umu" \
+      --bind "$PWD" "$PWD" \
+      --chdir "$PWD" \
+      "''${GUI_ARGS[@]}" \
+      "''${EXTRA_ARGS[@]}" \
+      -- \
+      umu-run "$@"
+  '';
 in
 {
   home.packages = [
     bwrap
     bwrapCwd
     bwrapCwdOffline
+    bwrapGame
   ];
 }
