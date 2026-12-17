@@ -123,6 +123,23 @@ let
       </fontconfig>
     '';
 
+  portableServices =
+    lib.recursiveUpdate (mkSessionServices portableWl) {
+      mako.Service.ExecStart = "${lib.getExe pkgs.mako} --config ${
+        hmCfg.xdg.configFile."mako/config".source
+      }";
+    }
+    // {
+      inherit (hmCfg.systemd.user.services) cliphist;
+    };
+
+  serviceCmd =
+    s:
+    let
+      pre = s.Service.ExecStartPre or null;
+    in
+    "(${lib.optionalString (pre != null) "${pre}; "}exec ${toString s.Service.ExecStart}) &\n";
+
   portableStartup = pkgs.writeShellScript "dwl-portable-startup" ''
     exec >>"''${XDG_RUNTIME_DIR:-/tmp}/dwl-portable.log" 2>&1
 
@@ -134,13 +151,8 @@ let
       tail -f "$sock" | ${hmExec "wob"} &
     fi
 
-    ${dwlbCmd} &
-    (sleep 1; exec ${lib.getExe portableWl.status}) &
-    ${lib.getExe pkgs.mako} --config ${hmCfg.xdg.configFile."mako/config".source} &
-    ${lib.getExe portableWl.wallpaperDaemon} &
-    ${lib.getExe' pkgs.wl-clip-persist "wl-clip-persist"} --clipboard regular &
     ${lib.getExe pkgs.cliphist} wipe
-    ${hmExec "cliphist"} &
+    ${lib.concatMapStrings serviceCmd (lib.attrValues portableServices)}
     wait
   '';
 
@@ -200,7 +212,7 @@ let
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-  sessionServices = {
+  mkSessionServices = wl: {
     dwlb = sessionService {
       exec = dwlbCmd;
     };
@@ -330,7 +342,7 @@ in
   hm =
     { pkgs, lib, ... }:
     {
-      systemd.user.services = sessionServices;
+      systemd.user.services = mkSessionServices wl;
 
       systemd.user.targets."dwl-session" = {
         Unit = {
