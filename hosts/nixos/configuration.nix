@@ -33,7 +33,7 @@
   services.upower.enable = true;
   services.gvfs.enable = true; # also pulls in udisks2
   services.fstrim.enable = true;
-  services.fwupd.enable = true;
+  services.fwupd.enable = true; # firmware updates, only applied by hand: fwupdmgr update
   services.journald.extraConfig = "SystemMaxUse=1G";
 
   environment.systemPackages = config.packages;
