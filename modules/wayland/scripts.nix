@@ -446,7 +446,7 @@ rec {
     }
 
     out="${home}/Videos/rec_$(date +%d-%m-%Y-T%H-%M-%S).mkv"
-    ${pkgs.libcanberra-gtk3}/bin/canberra-gtk-play -i screen-capture -V 15
+    ${pkgs.libcanberra-gtk3}/bin/canberra-gtk-play -i device-added -V 15
     bar "^lm($0)^fg(${base16.base08})$(printf '\uf111')^fg(${base16.base05}) rec^lm()"
     gpu-screen-recorder -w screen -f 60 -s 1280x720 -k h264 -q medium -a default_output -ac opus -ab 64 -o "$out" &
     pid=$!
