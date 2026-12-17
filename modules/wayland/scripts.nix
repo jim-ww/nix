@@ -506,8 +506,12 @@ rec {
     | if length == 0 then error("no match") else .[] end
     | .entry as $e
     | "\($e.expression) [\($e.reading)]\(if .reasons then " ← " + (.reasons | join(", ")) else "" end)",
-      "  " + ($e.pos | join(", ")),
-      ($e.definitions | to_entries[] | "  \(.key + 1). \(.value)"),
+      (reduce (($e.groups // [{pos: $e.pos, senses: [$e.definitions[] | {gloss: .}]}])[]
+          | ("  " + ((.pos // []) | join(", "))), (.senses[] | {gloss})) as $l
+        ({n: 0, out: []};
+          if ($l | type) == "string" then .out += [$l]
+          else .n += 1 | .out += ["    \(.n). \($l.gloss)"] end)
+      | .out[]),
       ""
   '';
 
