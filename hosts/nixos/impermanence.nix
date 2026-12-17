@@ -17,10 +17,8 @@
         }
         "Archive"
         "Documents"
-        "Music"
         "Pictures"
         "Projects"
-        "Videos"
         ".barony"
         ".config/kage"
         ".local/share/anitui"
@@ -104,6 +102,8 @@
           ".claude"
           "Downloads"
           "Games"
+          "Music"
+          "Videos"
           #".steam"
           #".local/share/Steam"
         ];
