@@ -501,11 +501,28 @@ rec {
           '
     '';
 
+  jpEntry = pkgs.writeText "jp-entry.jq" ''
+    [.[] | select(.matched == $t)]
+    | if length == 0 then error("no match") else .[] end
+    | .entry as $e
+    | "\($e.expression) [\($e.reading)]\(if .reasons then " ← " + (.reasons | join(", ")) else "" end)",
+      "  " + ($e.pos | join(", ")),
+      ($e.definitions | to_entries[] | "  \(.key + 1). \(.value)"),
+      ""
+  '';
+
   translator = pkgs.writeShellScriptBin "wl-translate" ''
     text=$(${lib.getExe bemenuPatched} -p "translate:" < /dev/null)
     [ -n "$text" ] || exit 0
 
     if [[ $text =~ ^[A-Za-z][A-Za-z\'-]*$ ]] && result=$(${lib.getExe dic} "$text" 2>/dev/null); then
+      printf '%s\n' "$result" | ${lib.getExe bemenuPatched} -p "$text:" > /dev/null
+      exit 0
+    fi
+
+    if LC_ALL=C.UTF-8 ${lib.getExe pkgs.gnugrep} -q '[ぁ-ヿ一-鿿]' <<< "$text" \
+      && result=$(nihongo -scan -json "$text" 2>/dev/null \
+        | ${lib.getExe pkgs.jq} -r --arg t "$text" -f ${jpEntry} 2>/dev/null); then
       printf '%s\n' "$result" | ${lib.getExe bemenuPatched} -p "$text:" > /dev/null
       exit 0
     fi
