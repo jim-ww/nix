@@ -173,6 +173,7 @@
     in
     {
       packages.${system} = {
+        dwl = mainSystem.config.system.build.dwl-portable;
         iso = self.nixosConfigurations.iso.config.system.build.isoImage;
         iso-minimal = self.nixosConfigurations.iso-minimal.config.system.build.isoImage;
         boomer-iso = self.nixosConfigurations.boomer-iso.config.system.build.isoImage;

@@ -43,6 +43,138 @@ let
     inherit (config) browser;
   };
 
+  dwlbCmd = "${lib.getExe wl.dwlbPatched} -font \"monospace,Symbols Nerd Font Mono:size=11\" -ipc -custom-title -hide-vacant-tags -vertical-padding 0 -active-fg-color \"#${base16.base00}\" -active-bg-color \"#${base16.base0C}\" -occupied-fg-color \"#${base16.base05}\" -occupied-bg-color \"#${base16.base02}\" -inactive-fg-color \"#${base16.base04}\" -inactive-bg-color \"#${base16.base01}\" -urgent-fg-color \"#${base16.base00}\" -urgent-bg-color \"#${base16.base08}\" -middle-bg-color \"#${base16.base00}\" -middle-bg-color-selected \"#${base16.base01}\"";
+
+  sessionPackages =
+    wl: with pkgs; [
+      xdg-utils
+      wl-clipboard
+      wl-clip-persist
+      wf-recorder
+      libnotify
+      mpc
+      swaybg
+      brightnessctl
+      pamixer
+      pulsemixer
+      wl.dwlbPatched
+      wl.record
+      wl.dic
+    ];
+
+  hmCfg = config.home-manager.users.${config.user};
+  hmExec = name: toString hmCfg.systemd.user.services.${name}.Service.ExecStart;
+
+  portableWl =
+    let
+      wl = import ../scripts.nix {
+        inherit
+          pkgs
+          lib
+          term
+          base16
+          ;
+        home = "$HOME";
+        documents = "$HOME/Documents";
+        flakeDir = lib.replaceStrings [ home ] [ "$HOME" ] config.flakeDir;
+        editor = config.editor;
+        umountPersonal = "true";
+      };
+    in
+    wl
+    // {
+      screenlock = [
+        wl.shell
+        "-c"
+        "[ -e /etc/pam.d/swaylock ] && ${lib.getExe pkgs.swaylock} -efkl -c ${base16.base00}"
+      ];
+    };
+
+  portableFoot = pkgs.writeShellScriptBin "foot" ''
+    exec ${lib.getExe pkgs.foot} -c ${
+      hmCfg.xdg.configFile."foot/foot.ini".source
+    } -o "main.shell=''${SHELL:-sh}" "$@"
+  '';
+
+  portableFonts =
+    let
+      inherit (config.stylix) fonts;
+      alias = generic: font: ''
+        <alias binding="strong"><family>${generic}</family><prefer><family>${font.name}</family></prefer></alias>
+      '';
+    in
+    pkgs.writeText "fonts.conf" ''
+      <?xml version="1.0"?>
+      <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+      <fontconfig>
+        <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+        ${lib.concatMapStrings (p: "<dir>${p}</dir>\n") (
+          lib.unique [
+            fonts.monospace.package
+            fonts.sansSerif.package
+            fonts.serif.package
+            fonts.emoji.package
+            pkgs.nerd-fonts.symbols-only
+          ]
+        )}
+        ${alias "monospace" fonts.monospace}
+        ${alias "sans-serif" fonts.sansSerif}
+        ${alias "serif" fonts.serif}
+      </fontconfig>
+    '';
+
+  portableStartup = pkgs.writeShellScript "dwl-portable-startup" ''
+    exec >>"''${XDG_RUNTIME_DIR:-/tmp}/dwl-portable.log" 2>&1
+
+    trap exit TERM
+    sock="$XDG_RUNTIME_DIR/wob.sock"
+    if [ ! -e "$sock" ]; then
+      mkfifo "$sock"
+      trap 'rm -f "$sock"' EXIT
+      tail -f "$sock" | ${hmExec "wob"} &
+    fi
+
+    ${dwlbCmd} &
+    (sleep 1; exec ${lib.getExe portableWl.status}) &
+    ${lib.getExe pkgs.mako} --config ${hmCfg.xdg.configFile."mako/config".source} &
+    ${lib.getExe portableWl.wallpaperDaemon} &
+    ${lib.getExe' pkgs.wl-clip-persist "wl-clip-persist"} --clipboard regular &
+    ${lib.getExe pkgs.cliphist} wipe
+    ${hmExec "cliphist"} &
+    wait
+  '';
+
+  portableDwl = import ./package.nix {
+    inherit
+      pkgs
+      lib
+      base16
+      term
+      ;
+    inherit (config) browser;
+    wl = portableWl;
+    logoutCmd = "kill -TERM $PPID";
+  };
+
+  dwlPortable = pkgs.writeShellScriptBin "dwl" ''
+    export XDG_CURRENT_DESKTOP=dwl XDG_SESSION_TYPE=wayland
+    export PATH=${
+      lib.makeBinPath (
+        sessionPackages portableWl
+        ++ [
+          portableFoot
+          pkgs.mako
+          pkgs.cliphist
+          pkgs.swaylock
+        ]
+      )
+    }:$PATH
+    export BEMENU_OPTS=${lib.escapeShellArg hmCfg.home.sessionVariables.BEMENU_OPTS}
+    export FONTCONFIG_FILE=${portableFonts}
+    [ -n "''${DBUS_SESSION_BUS_ADDRESS-}" ] || exec ${pkgs.dbus}/bin/dbus-run-session -- "$0" "$@"
+    exec ${lib.getExe portableDwl} -s ${portableStartup} "$@"
+  '';
+
   fcitx5 = config.i18n.inputMethod.package;
 
   guardF = pattern: cmd: "${pkgs.procps}/bin/pgrep -f '${pattern}' >/dev/null || ${cmd} &";
@@ -70,7 +202,7 @@ let
 
   sessionServices = {
     dwlb = sessionService {
-      exec = "${lib.getExe wl.dwlbPatched} -font \"monospace,Symbols Nerd Font Mono:size=11\" -ipc -custom-title -hide-vacant-tags -vertical-padding 0 -active-fg-color \"#${base16.base00}\" -active-bg-color \"#${base16.base0C}\" -occupied-fg-color \"#${base16.base05}\" -occupied-bg-color \"#${base16.base02}\" -inactive-fg-color \"#${base16.base04}\" -inactive-bg-color \"#${base16.base01}\" -urgent-fg-color \"#${base16.base00}\" -urgent-bg-color \"#${base16.base08}\" -middle-bg-color \"#${base16.base00}\" -middle-bg-color-selected \"#${base16.base01}\"";
+      exec = dwlbCmd;
     };
     wl-status = sessionService {
       exec = lib.getExe wl.status;
@@ -135,6 +267,8 @@ in
       "export XDG_SESSION_TYPE=wayland"
     ];
   };
+
+  system.build.dwl-portable = dwlPortable;
 
   services.speechd.enable = false;
 
@@ -206,21 +340,7 @@ in
         };
       };
 
-      home.packages = with pkgs; [
-        xdg-utils
-        wl-clipboard
-        wl-clip-persist
-        wf-recorder
-        libnotify
-        mpc
-        swaybg
-        brightnessctl
-        pamixer
-        pulsemixer
-        wl.dwlbPatched
-        wl.record
-        wl.dic
-      ];
+      home.packages = sessionPackages wl;
 
       programs.swaylock.enable = true;
     };
