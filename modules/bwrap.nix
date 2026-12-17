@@ -278,6 +278,18 @@ let
       esac
     done < <(env -0)
     EXTRA_ARGS+=(--setenv WINEPREFIX "$PREFIX")
+    if [ -f "$1" ]; then
+      EXE_DIR="$(dirname "$(realpath "$1")")"
+      case "$EXE_DIR/" in
+        "$GAMES_DIR"/* | "$(realpath "$HOME/Downloads")"/*) ;;
+        *)
+          case "$(realpath "$HOME")/" in
+            "''${EXE_DIR%/}/"*) ;;
+            *) EXTRA_ARGS+=(--ro-bind "$EXE_DIR" "$EXE_DIR") ;;
+          esac
+          ;;
+      esac
+    fi
 
     ${pkgs.gamemode}/bin/gamemoded -r"$$" >/dev/null 2>&1
 
