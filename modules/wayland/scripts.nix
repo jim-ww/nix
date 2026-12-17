@@ -434,8 +434,9 @@ rec {
   '';
 
   record = pkgs.writeShellScriptBin "wl-record" ''
-    trap : INT
-    if ${lib.getExe' pkgs.procps "pkill"} -INT -x gpu-screen-recorder; then
+    pidfile="''${XDG_RUNTIME_DIR:-/tmp}/wl-record.pid"
+    if pid=$(cat "$pidfile" 2>/dev/null) && grep -qa gpu-screen-recorder "/proc/$pid/cmdline" 2>/dev/null; then
+      kill -INT "$pid"
       exit 0
     fi
 
@@ -447,7 +448,12 @@ rec {
     out="${home}/Videos/rec_$(date +%d-%m-%Y-T%H-%M-%S).mkv"
     ${pkgs.libcanberra-gtk3}/bin/canberra-gtk-play -i screen-capture -V 15
     bar "^lm($0)^fg(${base16.base08})$(printf '\uf111')^fg(${base16.base05}) rec^lm()"
-    gpu-screen-recorder -w screen -f 60 -s 1280x720 -k h264 -q medium -a default_output -ac opus -ab 64 -o "$out"
+    gpu-screen-recorder -w screen -f 60 -s 1280x720 -k h264 -q medium -a default_output -ac opus -ab 64 -o "$out" &
+    pid=$!
+    echo "$pid" > "$pidfile"
+    trap 'kill -INT "$pid"' INT
+    while kill -0 "$pid" 2>/dev/null; do wait "$pid"; done
+    rm -f "$pidfile"
     bar ""
     if [ -s "$out" ]; then
       ${lib.getExe pkgs.libnotify} "recording saved" "$out"
