@@ -215,7 +215,7 @@ let
     fi
     REAL_PWD="$(realpath "$PWD")"
     case "$(realpath "$HOME")/" in
-      "''${REAL_PWD%/}"/*)
+      "''${REAL_PWD%/}/"*)
         echo "refusing to bind-mount a directory containing your home into the sandbox; cd into the game directory first" >&2
         exit 1
         ;;
