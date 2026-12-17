@@ -16,6 +16,11 @@
     TIMELINE_LIMIT_WEEKLY = 4;
   };
 
+  services.btrfs.autoScrub = {
+    enable = true;
+    fileSystems = [ "/persistent" ];
+  };
+
   environment.systemPackages = with pkgs; [
     disko
     nixos-anywhere
