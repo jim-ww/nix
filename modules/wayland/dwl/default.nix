@@ -378,11 +378,6 @@ let
       "exec >>\"\${XDG_RUNTIME_DIR:-/tmp}/dwl-startup.log\" 2>&1"
       "set -x"
 
-      # dwl re-spawns this on every restart (super+shift+t); make sure a
-      # previous instance that hasn't exited yet can't overlap with it.
-      "lock=\"\${XDG_RUNTIME_DIR:-/tmp}/dwl-startup.lock\""
-      "exec 8>\"$lock\""
-      "${lib.getExe' pkgs.util-linux "flock"} -n 8 || exit 0"
       "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
       # graphical-session.target refuses manual start; bind a session target
       # to it so starting that pulls it in instead.
