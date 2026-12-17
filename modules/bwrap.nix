@@ -279,7 +279,9 @@ let
     done < <(env -0)
     EXTRA_ARGS+=(--setenv WINEPREFIX "$PREFIX")
 
-    ${pkgs.gamemode}/bin/gamemoderun ${pkgs.bubblewrap}/bin/bwrap \
+    ${pkgs.gamemode}/bin/gamemoded -r"$$" >/dev/null 2>&1
+
+    ${pkgs.bubblewrap}/bin/bwrap \
       --ro-bind /nix /nix \
       --ro-bind /etc /etc \
       --ro-bind /sys /sys \
