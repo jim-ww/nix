@@ -213,10 +213,13 @@ let
       echo "usage: bwrap-game <game.exe | winetricks ...> [args]" >&2
       exit 1
     fi
-    if [ "$PWD" = "$HOME" ]; then
-      echo "refusing to bind-mount your entire home directory into the sandbox; cd into the game directory first" >&2
-      exit 1
-    fi
+    REAL_PWD="$(realpath "$PWD")"
+    case "$(realpath "$HOME")/" in
+      "''${REAL_PWD%/}"/*)
+        echo "refusing to bind-mount a directory containing your home into the sandbox; cd into the game directory first" >&2
+        exit 1
+        ;;
+    esac
 
     UMU_DIR="$HOME/Games/umu"
     GAME_HOME="$HOME/.cache/sandbox-game"
