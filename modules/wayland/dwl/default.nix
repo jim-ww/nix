@@ -81,7 +81,7 @@ let
 
   base16 = config.lib.stylix.colors;
 
-  logoutCmd = ''touch "''${XDG_RUNTIME_DIR}/dwl-stop"; loginctl terminate-session "$XDG_SESSION_ID" 2>/dev/null; kill -TERM $PPID'';
+  logoutCmd = ''touch "''${XDG_RUNTIME_DIR}/dwl-stop"; systemctl --user stop dwl-session.target; loginctl terminate-session "$XDG_SESSION_ID" 2>/dev/null; kill -TERM $PPID'';
 
   configH = ''
     #define COLOR(hex)    { ((hex >> 24) & 0xFF) / 255.0f, \
@@ -447,9 +447,10 @@ in
     ${lib.getExe config.programs.dwl.package} \
       2>>"''${XDG_RUNTIME_DIR:-/tmp}/dwl.log"
 
+    systemctl --user stop dwl-session.target
+
     if [ -e "$stopfile" ]; then
       rm -f "$stopfile"
-      systemctl --user stop dwl-session.target
     else
       exec /etc/xdg/dwl-session
     fi
