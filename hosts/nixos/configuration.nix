@@ -33,6 +33,7 @@
   services.upower.enable = true;
   services.gvfs.enable = true; # also pulls in udisks2
   services.fstrim.enable = true;
+  services.fwupd.enable = true;
 
   environment.systemPackages = config.packages;
   environment.variables = config.env;
