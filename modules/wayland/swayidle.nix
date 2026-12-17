@@ -11,8 +11,8 @@
       # lock screen & off displays after 10 minutes of inactivity
       {
         timeout = 60 * 10;
-        command = ''${config.swaylock} && swaymsg "output * power off"'';
-        resumeCommand = ''swaymsg "output * power on"'';
+        command = "${config.swaylock} && ${pkgs.wlopm}/bin/wlopm --off '*'";
+        resumeCommand = "${pkgs.wlopm}/bin/wlopm --on '*'";
       }
       # suspend after 30 minutes of inactivity
       {
