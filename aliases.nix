@@ -60,7 +60,7 @@ in
 
         gor = "go run";
         ani = "ani-cli";
-        umu = "umu-run";
+        umu = "bwrap-umu";
         http = "curlie";
         "7z" = "7zz";
         transcribe-translate-jp = "whisperx --device cpu --model base --compute_type int8 --language ja --output_format srt --output_dir . --no_align --task translate";
