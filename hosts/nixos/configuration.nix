@@ -45,8 +45,8 @@
     noto-fonts-cjk-sans # clean/readable japanese font
   ];
 
-  nix.settings.min-free = 5 * 1024 * 1024 * 1024; # gc during builds until max-free is free again
-  nix.settings.max-free = 20 * 1024 * 1024 * 1024;
+  nix.settings.min-free = "5G"; # gc during builds until max-free is free again
+  nix.settings.max-free = "20G";
 
   nix.gc.automatic = lib.mkForce false;
   programs.nh = {
