@@ -291,7 +291,7 @@ let
       esac
     fi
 
-    ${pkgs.gamemode}/bin/gamemoded -r"$$" >/dev/null 2>&1
+    #${pkgs.gamemode}/bin/gamemoded -r"$$" >/dev/null 2>&1
 
     ${pkgs.bubblewrap}/bin/bwrap \
       --ro-bind /nix /nix \
