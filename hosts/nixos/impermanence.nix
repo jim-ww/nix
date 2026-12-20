@@ -104,8 +104,8 @@
           "Games"
           "Music"
           "Videos"
-          #".steam"
-          #".local/share/Steam"
+          ".steam"
+          ".local/share/Steam"
         ];
         files = [
           {

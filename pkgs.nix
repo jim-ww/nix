@@ -71,4 +71,6 @@ with pkgs;
   tailcat
   fluidsynth
   csound
+  electrum
+  bisq2
 ]

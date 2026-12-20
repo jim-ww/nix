@@ -15,13 +15,12 @@
     pkgs.umu-launcher
   ];
 
-  /*
-    programs.steam = {
-      enable = true;
-      # protontricks.enable = true;
-      extraCompatPackages = with pkgs; [
-        proton-ge-bin
-      ];
-    };
-  */
+  programs.steam = {
+    enable = true;
+    # protontricks.enable = true;
+    extraCompatPackages = with pkgs; [
+      proton-ge-bin
+    ];
+  };
+
 }
