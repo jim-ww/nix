@@ -128,15 +128,19 @@
         sops-nix.nixosModules.sops
         {
           # with stablePkgs;
-          packages = map (n: inputs.${n}.packages.${system}.default) [
-            "nihongo"
-            "charshare"
-            "itpec-sensei"
-            "gtr"
-            "anitui"
-            "bdraw"
-            "todo"
-          ];
+          packages =
+            map (n: inputs.${n}.packages.${system}.default) [
+              "nihongo"
+              "charshare"
+              "itpec-sensei"
+              "gtr"
+              "anitui"
+              "bdraw"
+              "todo"
+            ]
+            ++ [
+              (pkgs.callPackage ./pkgs/retoswap.nix { })
+            ];
         }
         home-manager.nixosModules.home-manager
         {
