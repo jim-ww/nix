@@ -106,6 +106,8 @@
           "Videos"
           ".steam"
           ".local/share/Steam"
+          ".local/share/Haveno-reto"
+          ".codex"
         ];
         files = [
           {

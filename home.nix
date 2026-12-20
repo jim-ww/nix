@@ -37,6 +37,7 @@
         ./modules/imv.nix
         ./modules/kpass.nix
         ./modules/shiraberu.nix
+        ./modules/codex.nix
         inputs.vis.homeManagerModules.default
         ./modules/wayland
         inputs.kage.homeManagerModules.default

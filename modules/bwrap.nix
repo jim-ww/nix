@@ -341,7 +341,7 @@ let
 in
 {
   home.packages = [
-    bwrap
+    # bwrap
     bwrapCwd
     bwrapCwdOffline
     bwrapUmu

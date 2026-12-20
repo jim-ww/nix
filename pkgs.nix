@@ -73,4 +73,6 @@ with pkgs;
   csound
   electrum
   bisq2
+  tgpt
+  codex
 ]
