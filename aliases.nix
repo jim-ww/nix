@@ -82,12 +82,12 @@ in
         gtr = "gtr -t ru";
         cld = ''
           tmux new-session -s "$(basename "$(pwd)")" -n shell \; \
-                      new-window -n claude "bwrap-cwd claude" \; \
+                      new-window -n agent "bwrap-cwd kimi" \; \
                       select-window -t 1'';
         tns = ''
-          tmux new-session -s "$(basename "$(pwd)")" -n claude "bwrap-cwd claude" \; \
+          tmux new-session -s "$(basename "$(pwd)")" -n agent "bwrap-cwd kimi" \; \
                         new-window -n shell \; \
-                        select-window -t claude'';
+                        select-window -t agent'';
         gomod2nix-init = "nix flake init -t github:nix-community/gomod2nix#app";
         xmr = "monero-wallet-cli --wallet-file $(cat /run/secrets/xmr-wallet) --daemon-address $(cat /run/secrets/xmr-daemon) --log-file ${home}/.cache/monero-wallet-cli.log";
         anitui = "anitui -status watching -sort last-watch -hide-airing -external-terminal -emit status,title,last,progress";
