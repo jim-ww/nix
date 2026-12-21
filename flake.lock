@@ -615,6 +615,26 @@
         "type": "github"
       }
     },
+    "kimi-code": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797832974,
+        "narHash": "sha256-ITN6n1HphxsN+v7pearj026diETz4e4IR131Bm2bdgY=",
+        "owner": "MoonshotAI",
+        "repo": "kimi-code",
+        "rev": "528345eed64d752fc6e218349dd96e61088be2b0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MoonshotAI",
+        "repo": "kimi-code",
+        "type": "github"
+      }
+    },
     "kpass": {
       "inputs": {
         "nixpkgs": [
@@ -856,6 +876,7 @@
         "home-manager": "home-manager",
         "itpec-sensei": "itpec-sensei",
         "kage": "kage",
+        "kimi-code": "kimi-code",
         "kpass": "kpass",
         "mpv-subversive": "mpv-subversive",
         "nihongo": "nihongo",
