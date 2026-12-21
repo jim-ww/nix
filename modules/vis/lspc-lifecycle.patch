@@ -1,6 +1,14 @@
 --- a/init.lua
 +++ b/init.lua
-@@ -1151,9 +1151,9 @@
+@@ -1006,6 +1006,7 @@
+   local method = req.method
+ 
+   if type(req.ctx) == 'table' and req.ctx.on_response then
++    self.inflight[method_response.id] = nil
+     req.ctx.on_response(method_response.result, method_response.error)
+     return
+   end
+@@ -1151,9 +1152,9 @@
      return
    end
  
@@ -12,7 +20,17 @@
  end
  
  --- Handle a notification received from the server
-@@ -1368,6 +1368,10 @@
+@@ -1349,7 +1350,8 @@
+ end
+ 
+ local function ls_start(ls, init_options)
+-  ls.fd = vis:communicate(ls.name, 'exec ' .. ls.conf.cmd)
++  local safe_cmd = "exec sh -c 'trap \"\" INT; exec " .. ls.conf.cmd:gsub("'", "'\\''") .. "'"
++  ls.fd = vis:communicate(ls.name, safe_cmd)
+ 
+   -- detect the workspace root
+   ls.rootUri = vis.win.file and find_root_uri(ls, vis.win.file.path)
+@@ -1368,6 +1370,10 @@
        end
  
        lspc.running[ls.name] = nil
@@ -23,7 +41,7 @@
        return
      end
  
-@@ -2023,7 +2027,16 @@
+@@ -2023,7 +2029,16 @@
  
  -- vis-lspc event hooks
  vis.events.subscribe(vis.events.WIN_OPEN, function(win)
@@ -41,7 +59,7 @@
      lspc_start_server(win.syntax)
    end
  end)
-@@ -2043,21 +2056,6 @@
+@@ -2043,21 +2058,6 @@
  vis.events.subscribe(vis.events.WIN_HIGHLIGHT, highlight_event)
  vis.events.subscribe(vis.events.UI_DRAW, highlight_event)
  
@@ -63,7 +81,7 @@
  vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file, path)
    if not vis.win or vis.win.file ~= file then
      return
-@@ -2092,8 +2090,14 @@
+@@ -2092,8 +2092,14 @@
  end)
  
  vis.events.subscribe(lspc.events.LS_INITIALIZED, function(ls)

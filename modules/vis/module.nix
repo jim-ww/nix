@@ -97,6 +97,8 @@ in
     "vis/lint.lua".source = ./lint.lua;
     "vis/complete.lua".source = ./complete.lua;
     "vis/hints.lua".source = ./hints.lua;
+    "vis/ux.lua".source = ./ux.lua;
+    "vis/status.lua".source = ./status.lua;
     "vis/delve.lua".source = ./delve.lua;
     "vis/plugins/vis-lspc".source = lspc;
     "vis/lexers".source = ./lexers;

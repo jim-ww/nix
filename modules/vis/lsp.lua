@@ -1,5 +1,6 @@
 local lspc = require('plugins/vis-lspc')
 local menu = require('menu')
+local pick = require('pick')
 local M = vis.modes
 local L = {}
 
@@ -100,23 +101,220 @@ vis.events.subscribe(lspc.events.LS_INITIALIZED, function(ls)
 	end
 end)
 
-for _, key in ipairs({ 'gr', 'gi', ' D', ' e', ' n', ' N', ' o', '<F2>', '<F3>', '<C-K>', ']d', '[d', ' q' }) do
+for _, key in ipairs({
+	'gr', 'gi', ' D', ' e', ' n', ' N', ' o', '<F2>', '<F3>', '<C-K>', ']d', '[d', ' q',
+	'gd', 'gD', '<C-]>', '<C-t>', '<C-o>',
+}) do
 	vis:unmap(M.NORMAL, key)
 end
 
-local function cmd(c)
-	return function()
-		vis:command(c)
+local jump_stack = {}
+
+local function push_jump(win)
+	if win.file.path then
+		jump_stack[#jump_stack + 1] = { path = win.file.path, line = win.selection.line, col = win.selection.col }
 	end
 end
 
-vis:map(M.NORMAL, 'grr', cmd('lspc-references'), 'references')
-vis:map(M.NORMAL, 'gri', cmd('lspc-implementation'), 'implementation')
-vis:map(M.NORMAL, 'grd', cmd('lspc-definition'), 'definition')
-vis:map(M.NORMAL, 'grD', cmd('lspc-declaration'), 'declaration')
-vis:map(M.NORMAL, 'grt', cmd('lspc-typeDefinition'), 'type definition')
-vis:map(M.NORMAL, 'grn', ':lspc-rename ', 'rename')
-vis:map(M.NORMAL, 'gO', cmd('lspc-navigate-symbols'), 'document symbols')
+function L.jump_back()
+	local pos = table.remove(jump_stack)
+	if not pos then
+		return vis:info('jump history is empty')
+	end
+	pick.open(pos.path, pos.line, pos.col)
+end
+
+local function uri_to_path(uri)
+	return (uri:gsub('^file://', ''):gsub('%%(%x%x)', function(h)
+		return string.char(tonumber(h, 16))
+	end))
+end
+
+local cwd
+local function rel_path(path)
+	if not cwd then
+		local _, out = vis:pipe('', 'pwd')
+		cwd = (out or ''):gsub('\n$', '')
+	end
+	if path and cwd ~= '' and path:sub(1, #cwd + 1) == cwd .. '/' then
+		return path:sub(#cwd + 2)
+	end
+	return path or ''
+end
+
+local function read_lines(path, cache)
+	if cache[path] then
+		return cache[path]
+	end
+	local lines
+	for w in vis:windows() do
+		if w.file.path == path then
+			lines = w.file.lines
+			break
+		end
+	end
+	if not lines then
+		lines = {}
+		local f = io.open(path, 'r')
+		if f then
+			for l in f:lines() do
+				lines[#lines + 1] = l
+			end
+			f:close()
+		end
+	end
+	cache[path] = lines
+	return lines
+end
+
+local function context_doc(lines, line)
+	local out = {}
+	local from = math.max(1, line - 10)
+	local to = math.min(#lines, line + 14)
+	for i = from, to do
+		out[#out + 1] = (i == line and '> ' or '  ') .. string.format('%4d  %s', i, lines[i] or '')
+	end
+	return table.concat(out, '\n')
+end
+
+local goto_labels = {
+	definition = 'definition',
+	declaration = 'declaration',
+	typeDefinition = 'type definition',
+	implementation = 'implementation',
+	references = 'references',
+}
+
+function L.go_to(method)
+	local win = vis.win
+	local params = { position = L.position(win) }
+	if method == 'references' then
+		params.context = { includeDeclaration = false }
+	end
+	local ok = L.request(win, method, params, function(result)
+		local list = {}
+		if type(result) == 'table' then
+			if result.uri or result.targetUri then
+				list = { result }
+			else
+				for _, item in ipairs(result) do
+					list[#list + 1] = item
+				end
+			end
+		end
+		local locs = {}
+		for _, loc in ipairs(list) do
+			local uri = loc.uri or loc.targetUri
+			local range = loc.range or loc.targetSelectionRange or loc.targetRange
+			if uri and range and range.start then
+				locs[#locs + 1] = {
+					path = uri_to_path(uri),
+					line = range.start.line + 1,
+					col = range.start.character + 1,
+				}
+			end
+		end
+		local label = goto_labels[method] or method
+		if #locs == 0 then
+			return vis:info('no ' .. label .. ' found')
+		end
+		if #locs == 1 then
+			push_jump(win)
+			return pick.open(locs[1].path, locs[1].line, locs[1].col)
+		end
+		local cache = {}
+		local items = {}
+		for i, l in ipairs(locs) do
+			local lines = read_lines(l.path, cache)
+			local first = (lines[l.line] or ''):match('^%s*(.-)%s*$') or ''
+			items[i] = {
+				text = string.format('%s:%d:%d  \27[2m%s\27[0m', rel_path(l.path), l.line, l.col, first),
+				doc = context_doc(lines, l.line),
+				l = l,
+			}
+		end
+		local choice = menu.select(items, { height = 16, width = 120 })
+		if choice and choice.l then
+			push_jump(win)
+			pick.open(choice.l.path, choice.l.line, choice.l.col)
+		end
+	end)
+	if not ok then
+		vis:info('no language server')
+	end
+end
+
+local symbol_kinds = {
+	'file', 'mod', 'ns', 'pkg', 'class', 'mth', 'prp', 'fld', 'ctor', 'enum',
+	'ifc', 'fn', 'var', 'cst', 'str', 'num', 'bool', 'arr', 'obj', 'key', 'null',
+	'enum', 'struct', 'event', 'op', 'tparam',
+}
+
+function L.symbols()
+	local win = vis.win
+	if not win.file.path then
+		return vis:info('no file')
+	end
+	local ok = L.request(win, 'documentSymbol', {}, function(result)
+		local cache = {}
+		local items = {}
+		local function add_syms(syms, depth)
+			for _, s in ipairs(syms or {}) do
+				local range = s.selectionRange or s.range or (s.location and s.location.range)
+				local path = (s.location and s.location.uri and uri_to_path(s.location.uri)) or win.file.path
+				if range and range.start then
+					local pos = range.start
+					local tag = symbol_kinds[s.kind] or tostring(s.kind or '?')
+					local sline = pos.line + 1
+					local lines = read_lines(path, cache)
+					items[#items + 1] = {
+						text = string.format('%s\27[2m[%s]\27[0m %s', string.rep('  ', depth), tag, s.name),
+						doc = context_doc(lines, sline),
+						path = path,
+						line = sline,
+						col = pos.character + 1,
+					}
+				end
+				if s.children then
+					add_syms(s.children, depth + 1)
+				end
+			end
+		end
+		add_syms(result, 0)
+		if #items == 0 then
+			return vis:info('no symbols')
+		end
+		local choice = menu.select(items, { height = 18, width = 120 })
+		if choice then
+			push_jump(win)
+			pick.open(choice.path, choice.line, choice.col)
+		end
+	end)
+	if not ok then
+		vis:info('no language server')
+	end
+end
+
+vis:map(M.NORMAL, 'grr', function() L.go_to('references') end, 'references')
+vis:map(M.NORMAL, 'gr', function() L.go_to('references') end, 'references')
+vis:map(M.NORMAL, 'gri', function() L.go_to('implementation') end, 'implementation')
+vis:map(M.NORMAL, 'gi', function() L.go_to('implementation') end, 'implementation')
+vis:map(M.NORMAL, 'grd', function() L.go_to('definition') end, 'definition')
+vis:map(M.NORMAL, 'gd', function() L.go_to('definition') end, 'definition')
+vis:map(M.NORMAL, '<C-]>', function() L.go_to('definition') end, 'definition')
+vis:map(M.NORMAL, 'grD', function() L.go_to('declaration') end, 'declaration')
+vis:map(M.NORMAL, 'gD', function() L.go_to('declaration') end, 'declaration')
+vis:map(M.NORMAL, 'grt', function() L.go_to('typeDefinition') end, 'type definition')
+vis:map(M.NORMAL, 'grn', function()
+	local win = vis.win
+	local range = win.file:text_object_word(win.selection.pos)
+	local word = range and win.file:content(range) or ''
+	vis:feedkeys(':lspc-rename ' .. word)
+end, 'rename')
+vis:map(M.NORMAL, 'gO', L.symbols, 'document symbols')
+vis:map(M.NORMAL, 'grb', L.jump_back, 'jump back')
+vis:map(M.NORMAL, '<C-t>', L.jump_back, 'jump back')
+vis:map(M.NORMAL, '<C-o>', L.jump_back, 'jump back')
 
 function L.position(win)
 	return { line = win.selection.line - 1, character = win.selection.col - 1 }

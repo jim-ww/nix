@@ -58,6 +58,56 @@ local function trim(text)
 	return (text:gsub('[ \t]+\n', '\n'):gsub('\n+$', '\n'))
 end
 
+local function line_offsets(text)
+	local offsets = { 0 }
+	local pos = 1
+	while true do
+		local nl = text:find('\n', pos, true)
+		if not nl then
+			break
+		end
+		if nl < #text then
+			offsets[#offsets + 1] = nl
+		end
+		pos = nl + 1
+	end
+	offsets[#offsets + 1] = #text
+	return offsets, #offsets - 1
+end
+
+local function apply_minimal(file, text, out)
+	local a_off, a_n = line_offsets(text)
+	local b_off, b_n = line_offsets(out)
+	local prefix = 0
+	while prefix < a_n and prefix < b_n do
+		local a_s, a_e = a_off[prefix + 1], a_off[prefix + 2]
+		local b_s, b_e = b_off[prefix + 1], b_off[prefix + 2]
+		if text:sub(a_s + 1, a_e) ~= out:sub(b_s + 1, b_e) then
+			break
+		end
+		prefix = prefix + 1
+	end
+	local suffix = 0
+	while suffix < (a_n - prefix) and suffix < (b_n - prefix) do
+		local a_s, a_e = a_off[a_n - suffix], a_off[a_n - suffix + 1]
+		local b_s, b_e = b_off[b_n - suffix], b_off[b_n - suffix + 1]
+		if text:sub(a_s + 1, a_e) ~= out:sub(b_s + 1, b_e) then
+			break
+		end
+		suffix = suffix + 1
+	end
+	local start_byte = a_off[prefix + 1]
+	local end_byte = a_off[a_n - suffix + 1]
+	local b_start = b_off[prefix + 1]
+	local b_end = b_off[b_n - suffix + 1]
+	local repl = out:sub(b_start + 1, b_end)
+	file:delete(start_byte, end_byte - start_byte)
+	if repl ~= '' then
+		file:insert(start_byte, repl)
+	end
+	return start_byte, end_byte, #repl
+end
+
 function M.format(file, path)
 	local text = file:content(0, file.size)
 	local out = text
@@ -81,10 +131,11 @@ function M.format(file, path)
 	if win and win.file == file then
 		line, col = win.selection.line, win.selection.col
 	end
-	file:delete(0, file.size)
-	file:insert(0, out)
+	apply_minimal(file, text, out)
 	if line then
-		win.selection:to(line, col)
+		local l = math.min(line, math.max(#file.lines, 1))
+		local max_col = math.max(#(file.lines[l] or ''), 1)
+		win.selection:to(l, math.min(col, max_col))
 	end
 end
 

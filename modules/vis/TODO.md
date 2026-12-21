@@ -1,1 +1,0 @@
-- isnt jumping between words on alt+left/right in INSERT mode

@@ -37,7 +37,8 @@ function M.select(items, opts)
 			end
 		end
 	end
-	local width = dir and math.min(win.width, 110) or math.min(win.width, opts.width or 60)
+	local has_preview = dir ~= nil or opts.preview ~= nil
+	local width = has_preview and math.min(win.width, opts.width or 120) or math.min(win.width, opts.width or 60)
 	local left = math.max(0, math.min(cursor_col(win) - (opts.offset or 0), win.width - width))
 	local right = math.max(0, win.width - left - width)
 	local cmd = {
@@ -51,8 +52,15 @@ function M.select(items, opts)
 	if opts.select1 then
 		cmd[#cmd + 1] = '--select-1'
 	end
-	if dir then
+	if opts.preview then
+		cmd[#cmd + 1] = '--preview=' .. sh(opts.preview) .. ' --preview-window=right,50%,wrap,border-left'
+	elseif dir then
 		cmd[#cmd + 1] = "--preview='cat " .. dir .. "/{2} 2>/dev/null' --preview-window=right,55%,wrap,border-left"
+	end
+	if opts.extra then
+		for _, arg in ipairs(opts.extra) do
+			cmd[#cmd + 1] = arg
+		end
 	end
 	local status, out = vis:pipe(table.concat(lines, '\n'), table.concat(cmd, ' '))
 	if dir then

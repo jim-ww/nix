@@ -1,3 +1,5 @@
+local menu = require('menu')
+
 local M = {}
 
 local function sh(s)
@@ -9,15 +11,30 @@ local function dir()
 	return path and path:match('^(.*)/') or '.'
 end
 
+local function join(root, rel)
+	return (root:sub(-1) == '/' and root or root .. '/') .. rel
+end
+
 function M.root()
 	local _, out = vis:pipe('', 'cd ' .. sh(dir()) .. ' && git rev-parse --show-toplevel 2>/dev/null || pwd')
 	return (out or '.'):gsub('\n$', '')
 end
 
+local function find_win(path)
+	for w in vis:windows() do
+		if w.file.path == path then
+			return w
+		end
+	end
+	return nil
+end
+
 function M.open(path, line, col)
-	local win = vis.win
-	if win and win.file.path ~= path then
-		vis:command((win.file.modified and 'open ' or 'e ') .. sh(path))
+	local existing = path and find_win(path)
+	if existing then
+		vis.win = existing
+	elseif path and (not vis.win or vis.win.file.path ~= path) then
+		vis:command((vis.win.file.modified and 'open ' or 'e ') .. sh(path))
 	end
 	if line then
 		vis.win.selection:to(tonumber(line), tonumber(col) or 1)
@@ -35,26 +52,45 @@ end
 
 function M.files()
 	local root = M.root()
-	local out = run('cd ' .. sh(root) .. ' && rg --files --hidden -g "!.git" | fzf --scheme=path')
-	if out then
-		M.open(root .. '/' .. out)
+	local _, out = vis:pipe('', 'cd ' .. sh(root) .. ' && rg --files --hidden -g "!.git"')
+	if not out or out == '' then
+		return vis:info('no files found')
+	end
+	local items = {}
+	for line in out:gmatch('([^\n]+)\n?') do
+		items[#items + 1] = { text = line, rel = line }
+	end
+	local choice = menu.select(items, {
+		height = 20,
+		preview = 'head -n 200 -- {1} 2>/dev/null',
+		extra = { '--scheme=path' },
+	})
+	if choice then
+		M.open(join(root, choice.rel))
 	end
 end
 
 local function grep(query, fixed)
 	local root = M.root()
 	local rg = 'rg --column --line-number --no-heading --color=always --smart-case --hidden -g "!.git"'
+	local preview = 'f={1}; n={2}; s=$((n>12?n-12:1)); e=$((n+18)); [ -f "$f" ] && sed -n "${s},${e}p" "$f" 2>/dev/null'
+	local style = table.concat({
+		'--ansi --layout=reverse --border=rounded --info=inline-right --no-scrollbar',
+		'--height=20 --margin=1,4,1,4 --delimiter : --nth 4.. --pointer=">"',
+		'--preview=' .. sh(preview) .. ' --preview-window=right,50%,border-left',
+	}, ' ')
 	local cmd
 	if fixed then
-		cmd = rg .. ' -wF -- ' .. sh(query) .. ' | fzf --ansi --delimiter : --nth 4..'
+		cmd = 'cd ' .. sh(root) .. ' && ' .. rg .. ' -wF -- ' .. sh(query) .. ' | fzf ' .. style
 	else
-		cmd = 'fzf --ansi --disabled --delimiter : --bind ' .. sh('start,change:reload:' .. rg .. ' -- {q} || true')
+		local bind = sh('start,change:reload:' .. rg .. ' -- {q} || true')
+		cmd = 'cd ' .. sh(root) .. ' && fzf ' .. style .. ' --disabled --bind ' .. bind
 	end
-	local out = run('cd ' .. sh(root) .. ' && ' .. cmd)
+	local out = run(cmd)
 	if out then
 		local path, line, col = out:match('^(.-):(%d+):(%d+):')
 		if path then
-			M.open(root .. '/' .. path, line, col)
+			M.open(join(root, path), line, col)
 		end
 	end
 end
@@ -73,29 +109,43 @@ end
 
 function M.lines()
 	local file = vis.win.file
-	local out = run('nl -ba -w1 -s: | fzf --delimiter : --nth 2.. --no-sort', file:content(0, file.size))
-	if out then
-		vis.win.selection:to(tonumber(out:match('^(%d+):')), 1)
+	local items = {}
+	for i = 1, #file.lines do
+		items[i] = { text = string.format('%4d  %s', i, file.lines[i]), line = i }
+	end
+	local choice = menu.select(items, { width = 110, height = 18 })
+	if choice then
+		vis.win.selection:to(choice.line, 1)
 	end
 end
 
 function M.windows()
-	local list, byname = {}, {}
-	for win in vis:windows() do
-		local name = win.file.name or '[No Name]'
-		list[#list + 1] = name
-		byname[name] = win
+	local items = {}
+	for w in vis:windows() do
+		local name = w.file.name or '[No Name]'
+		local n = w.selection.line
+		local from, to = math.max(1, n - 12), math.min(#w.file.lines, n + 12)
+		local preview = {}
+		for i = from, to do
+			preview[#preview + 1] = (i == n and '> ' or '  ') .. string.format('%4d %s', i, w.file.lines[i])
+		end
+		items[#items + 1] = {
+			text = name .. (w.file.modified and ' [+]' or '') .. '  \27[2m' .. (w.file.path or '') .. '\27[0m',
+			doc = table.concat(preview, '\n'),
+			win = w,
+		}
 	end
-	local out = run('fzf', table.concat(list, '\n'))
-	if out and byname[out] then
-		vis.win = byname[out]
+	local choice = menu.select(items, { height = 14 })
+	if choice and choice.win then
+		vis.win = choice.win
+		choice.win:draw()
 	end
 end
 
 function M.explorer()
 	local path = vis.win and vis.win.file.path or M.root()
-	local out = run('lf -selection-path=/dev/stdout ' .. sh(path))
-	if out then
+	local out = run('lf -selection-path=/dev/stdout ' .. sh(path) .. ' </dev/tty 2>/dev/tty')
+	if out and out ~= '' then
 		M.open(out:match('^[^\n]*'))
 	end
 end

@@ -63,36 +63,6 @@ function M.line(win)
 	return table.concat(out, ' · ')
 end
 
-local modes = {
-	[vis.modes.NORMAL] = '',
-	[vis.modes.OPERATOR_PENDING] = '',
-	[vis.modes.VISUAL] = 'VISUAL',
-	[vis.modes.VISUAL_LINE] = 'VISUAL-LINE',
-	[vis.modes.INSERT] = 'INSERT',
-	[vis.modes.REPLACE] = 'REPLACE',
-}
-
-vis.events.subscribe(vis.events.WIN_STATUS, function(win)
-	local hint = M.line(win)
-	if not hint then
-		return
-	end
-	local file, sel = win.file, win.selection
-	local left = {}
-	local mode = modes[vis.mode]
-	if mode and mode ~= '' and vis.win == win then
-		left[#left + 1] = mode
-	end
-	left[#left + 1] = (file.name or '[No Name]') .. (file.modified and ' [+]' or '')
-	local pct = file.size == 0 and '0' or math.ceil((sel.pos or 0) / file.size * 100)
-	local right = pct .. '% « ' .. sel.line .. ', ' .. sel.col
-	local room = win.width - #table.concat(left, ' » ') - #right - 12
-	if #hint > room then
-		hint = hint:sub(1, math.max(room, 0)) .. '…'
-	end
-	win:status(' ' .. table.concat(left, ' » ') .. ' ', ' ' .. hint .. '  ' .. right .. ' ')
-end)
-
 vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function(win)
 	if M.enabled and vis.mode ~= vis.modes.INSERT then
 		M.refresh(win)

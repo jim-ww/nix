@@ -12,6 +12,8 @@ require('vis-commentary')
 require('git')
 require('complete')
 require('hints')
+require('ux')
+require('status')
 require('delve')
 
 local ft = vis.ftdetect
@@ -28,7 +30,7 @@ vis.events.subscribe(vis.events.INIT, function()
 	vis:command('set theme stylix')
 	vis:command('set autoindent on')
 	vis:command('set ignorecase on')
-	vis:command('set escdelay 10')
+	vis:command('set escdelay 25')
 
 	local clip = {
 		y = 'vis-operator-yank',
@@ -57,9 +59,23 @@ vis.events.subscribe(vis.events.INIT, function()
 	vis:map(M.NORMAL, ' ac', function() pick.shell('bwrap-cwd claude') end, 'claude')
 end)
 
-vis.events.subscribe(vis.events.WIN_OPEN, function()
+local indent = {
+	go = { 'off', 4 },
+	make = { 'off', 4 },
+	makefile = { 'off', 8 },
+	python = { 'on', 4 },
+	rust = { 'on', 4 },
+}
+
+vis.events.subscribe(vis.events.WIN_OPEN, function(win)
+	local prev = vis.win
+	vis.win = win
 	vis:command('set numbers on')
 	vis:command('set relativenumbers on')
 	vis:command('set cursorline on')
 	vis:command('set showtabs on')
+	local ind = indent[win.syntax or '']
+	win.options.tabwidth = ind and ind[2] or 2
+	win.options.expandtab = (not ind) or (ind[1] == 'on')
+	vis.win = prev
 end)
