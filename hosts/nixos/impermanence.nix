@@ -108,6 +108,7 @@
           ".local/share/Steam"
           ".local/share/Haveno-reto"
           ".codex"
+          ".local/share/opencode"
           ".kimi-code"
         ];
         files = [

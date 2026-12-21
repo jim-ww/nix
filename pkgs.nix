@@ -75,4 +75,6 @@ with pkgs;
   bisq2
   tgpt
   codex
+  opencode
+  opencode-claude-auth
 ]
