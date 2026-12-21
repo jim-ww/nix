@@ -128,7 +128,7 @@ vis:unmap(I, '<C- >')
 vis:map(I, '<Tab>', function()
 	local win = vis.win
 	local before = (win.file.lines[win.selection.line] or ''):sub(1, win.selection.col - 1)
-	if before:match('[%w_.]$') and lspc.get_running_ls(win) then
+	if before:match('[%w_.]$') and #lsp.servers(win) > 0 then
 		M.complete(true)
 	else
 		vis:feedkeys('<vis-insert-tab>')
@@ -141,26 +141,33 @@ end, 'complete')
 
 vis:map(I, '<C-s>', M.signature, 'signature help')
 
-local pending = {}
-local seq = 0
+local seq, sig_timer, sig_timer_name, sig_timer_gen, sig_gen = 0, nil, nil, 0, 0
 
-function M.defer(fn)
+local function arm_signature()
+	sig_timer_gen = sig_gen
 	seq = seq + 1
-	local name = 'vis-defer-' .. seq
-	pending[name] = { fn = fn, fd = vis:communicate(name, 'true') }
+	sig_timer_name = 'vis-sig-timer-' .. seq
+	sig_timer = vis:communicate(sig_timer_name, 'sleep 0.05')
 end
 
 vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, event)
-	local p = pending[name]
-	if p and event == 'EXIT' then
-		pending[name] = nil
-		p.fn()
+	if name ~= sig_timer_name or (event ~= 'EXIT' and event ~= 'SIGNAL') then
+		return
+	end
+	sig_timer = nil
+	if sig_timer_gen ~= sig_gen then
+		arm_signature()
+	elseif vis.mode == I then
+		M.signature()
 	end
 end)
 
 vis.events.subscribe(vis.events.INPUT, function(key)
-	if (key == '(' or key == ',') and vis.win.file.path then
-		M.defer(M.signature)
+	if vis.mode == I and (key == '(' or key == ',') and vis.win.file.path then
+		sig_gen = sig_gen + 1
+		if not sig_timer then
+			arm_signature()
+		end
 	end
 end)
 

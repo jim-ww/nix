@@ -130,7 +130,7 @@ vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, event, _, msg)
 	vis:redraw()
 end)
 
-local gen, timer, timer_gen, timer_name, sizes = 0, nil, 0, nil, {}
+local gen, timer, timer_gen, timer_name, sizes, synced = 0, nil, 0, nil, {}, {}
 
 local function flush()
 	local win = vis.win
@@ -138,9 +138,17 @@ local function flush()
 	if not file or not file.path then
 		return
 	end
+	local path = file.path
+	local text = file:content(0, file.size)
+	if synced[path] == text then
+		return
+	end
+	synced[path] = text
 	for _, ls in ipairs(require('lsp').servers(win)) do
-		ls:send_did_change(file)
-		ls:request_diagnostics(win)
+		if ls:is_file_opened(file) then
+			ls:send_did_change(file)
+			ls:request_diagnostics(win)
+		end
 	end
 	M.run(file, true)
 end
@@ -174,12 +182,14 @@ end)
 vis.events.subscribe(vis.events.INPUT, function()
 	local win = vis.win
 	local path = win.file.path
-	local list = path and diag.lint[path]
-	if list then
-		local line = win.selection.line
-		for i = #list, 1, -1 do
-			if list[i].line == line then
-				table.remove(list, i)
+	if vis.mode == vis.modes.INSERT or vis.mode == vis.modes.REPLACE then
+		local list = path and diag.lint[path]
+		if list then
+			local line = win.selection.line
+			for i = #list, 1, -1 do
+				if list[i].line == line then
+					table.remove(list, i)
+				end
 			end
 		end
 	end

@@ -50,7 +50,14 @@ let
     patches = [
       ./lspc-config-null.patch
       ./lspc-api.patch
+      ./lspc-lifecycle.patch
     ];
+  };
+
+  commentary = pkgs.applyPatches {
+    name = "vis-commentary";
+    src = vis-commentary;
+    patches = [ ./vis-commentary-nix.patch ];
   };
 
   visPkg = pkgs.vis.overrideAttrs (old: {
@@ -95,7 +102,7 @@ in
     "vis/lexers".source = ./lexers;
     "vis/vis-pairs".source = vis-pairs;
     "vis/vis-surround".source = vis-surround;
-    "vis/vis-commentary".source = vis-commentary;
+    "vis/vis-commentary".source = commentary;
     "vis/themes/stylix.lua".source = ./themes/stylix.lua;
     "vis/colors.lua".text = "return ${lib.generators.toLua { } colors}";
   };

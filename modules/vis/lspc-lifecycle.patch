@@ -1,0 +1,82 @@
+--- a/init.lua
++++ b/init.lua
+@@ -1151,9 +1151,9 @@
+     return
+   end
+ 
+-  vis:message('--- language server message ---')
+   local level = lsp_message_types[show_message_params.type] or 'Unknown'
+-  vis:message(level .. ': ' .. show_message_params.message)
++  local msg = tostring(show_message_params.message):gsub('%s*\n%s*', ' ')
++  vis:info('LSPC ' .. level .. ': ' .. msg)
+ end
+ 
+ --- Handle a notification received from the server
+@@ -1368,6 +1368,10 @@
+       end
+ 
+       lspc.running[ls.name] = nil
++      for _, open_file in pairs(lspc.open_files) do
++        open_file.language_servers[ls] = nil
++        open_file.diagnostics[ls] = nil
++      end
+       return
+     end
+ 
+@@ -2023,7 +2027,16 @@
+ 
+ -- vis-lspc event hooks
+ vis.events.subscribe(vis.events.WIN_OPEN, function(win)
+-  if lspc.autostart and win.syntax then
++  if not lspc.autostart or not win.syntax then
++    return
++  end
++  local ls_name = get_ls_name_for_syntax(win.syntax)
++  local ls = ls_name and lspc.running[ls_name]
++  if ls then
++    if ls.initialized and win.file and win.file.path then
++      lspc_open(ls, win, win.file)
++    end
++  else
+     lspc_start_server(win.syntax)
+   end
+ end)
+@@ -2043,21 +2056,6 @@
+ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, highlight_event)
+ vis.events.subscribe(vis.events.UI_DRAW, highlight_event)
+ 
+-vis.events.subscribe(vis.events.FILE_OPEN, function(file)
+-  local win = vis.win
+-  -- the only window we can access is not our window
+-  if not win or win.file ~= file then
+-    return
+-  end
+-
+-  local ls = lspc_get_usable_ls(win)
+-  if not ls then
+-    return
+-  end
+-
+-  lspc_open(ls, win, file)
+-end)
+-
+ vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file, path)
+   if not vis.win or vis.win.file ~= file then
+     return
+@@ -2092,8 +2090,14 @@
+ end)
+ 
+ vis.events.subscribe(lspc.events.LS_INITIALIZED, function(ls)
+-  if vis.win and vis.win.file and lspc_get_usable_ls(vis.win) == ls then
+-    lspc_open(ls, vis.win, vis.win.file)
++  for win in vis:windows() do
++    if win.file and win.file.path then
++      local ls_name = win.syntax and get_ls_name_for_syntax(win.syntax)
++      if (ls_name and ls_name == ls.name) or
++          (not win.syntax and win == vis.win and lspc_get_usable_ls(win) == ls) then
++        lspc_open(ls, win, win.file)
++      end
++    end
+   end
+ end)
+ 

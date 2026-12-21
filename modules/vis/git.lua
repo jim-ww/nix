@@ -1,5 +1,6 @@
 local c = require('colors')
 local pick = require('pick')
+local menu = require('menu')
 
 local M = {}
 
@@ -124,7 +125,7 @@ end
 local function preview()
 	local h = current(vis.win)
 	if h then
-		vis:message(table.concat(h.text, '\n'))
+		menu.view(table.concat(h.text, '\n'))
 	end
 end
 

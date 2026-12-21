@@ -67,14 +67,14 @@ function M.show_line()
 	for i, d in ipairs(ds) do
 		msgs[i] = format(d)
 	end
-	if #ds == 1 and not ds[1].message:find('\n') then
+	if #ds == 1 and not ds[1].message:find('\n') and #msgs[1] < win.width - 4 then
 		vis:info(msgs[1])
 	else
 		local full = {}
 		for i, d in ipairs(ds) do
 			full[i] = names[d.severity] .. ' ' .. d.message .. (d.source and (' (' .. d.source .. ')') or '')
 		end
-		vis:message(table.concat(full, '\n'))
+		menu.view(table.concat(full, '\n'))
 	end
 end
 

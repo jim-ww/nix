@@ -138,6 +138,12 @@ function L.request(win, method, params, on_response)
 	if not ls or not ls.initialized then
 		return nil
 	end
+	if not ls:is_file_opened(win.file) then
+		vis:command('lspc-open')
+	end
+	if not ls:is_file_opened(win.file) then
+		return nil
+	end
 	params.textDocument = { uri = lspc.path_to_uri(win.file.path) }
 	ls:call_text_document_method(method, params, win, { on_response = on_response })
 	return ls
@@ -240,12 +246,31 @@ function L.code_action()
 	end
 end
 
+local function hover_text(c)
+	if type(c) == 'string' then
+		return c
+	end
+	if type(c) ~= 'table' then
+		return ''
+	end
+	if type(c.value) == 'string' then
+		return c.value
+	end
+	local parts = {}
+	for _, item in ipairs(c) do
+		local v = type(item) == 'table' and item.value or item
+		if type(v) == 'string' and v ~= '' then
+			parts[#parts + 1] = v
+		end
+	end
+	return table.concat(parts, '\n---\n')
+end
+
 function L.hover()
 	local win = vis.win
 	local ok = L.request(win, 'hover', { position = L.position(win) }, function(result)
-		local c = result and result.contents
-		local text = type(c) == 'table' and (c.value or c[1] and (c[1].value or c[1])) or c
-		if type(text) ~= 'string' or text == '' then
+		local text = hover_text(result and result.contents)
+		if text == '' then
 			return vis:info('no hover info')
 		end
 		menu.view(text)

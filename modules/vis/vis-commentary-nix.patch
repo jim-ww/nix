@@ -1,0 +1,19 @@
+--- a/init.lua
++++ b/init.lua
+@@ -24,7 +24,8 @@
+     scala='//', scheme=';', smalltalk='"|"', sml='(*)', snobol4='#', sql='#',
+     tcl='#', tex='%', text='', toml='#', vala='//', vb='\'', vbscript='\'',
+     verilog='//', vhdl='--', wsf='<!--|-->', xml='<!--|-->', yaml='#', zig='//',
+-    nim='#', julia='#', rpmspec='#', caml='(*|*)'
++    nim='#', julia='#', rpmspec='#', caml='(*|*)', nix='#',
++    dockercompose='#', svelte='<!--|-->', templ='//'
+ }
+ 
+ -- escape all magic characters with a '%'
+@@ -99,6 +100,7 @@
+ 
+ vis:operator_new("gc", function(file, range, pos)
+     local comment = comment_string[vis.win.syntax]
++    if not comment then return pos end
+     local prefix, suffix = comment:match('^([^|]+)|?([^|]*)$')
+     if not prefix then return end
