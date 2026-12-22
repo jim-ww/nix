@@ -45,10 +45,23 @@ let
     ];
 
   biomeSortClasses = pkgs.writeTextDir "biome.jsonc" (
-    builtins.toJSON { linter.rules.nursery.useTailwindSortedClasses = "warn"; }
+    builtins.toJSON {
+      html.experimentalFullSupportEnabled = true;
+      linter.rules.nursery.useTailwindSortedClasses = "warn";
+    }
   );
 
   biomeHtml = pkgs.writeTextDir "biome.jsonc" (builtins.toJSON { html.formatter.enabled = true; });
+
+  biomeSvelte = pkgs.writeTextDir "biome.jsonc" (
+    builtins.toJSON {
+      html.experimentalFullSupportEnabled = true;
+      html.formatter = {
+        enabled = true;
+        indentScriptAndStyle = true;
+      };
+    }
+  );
 
   lspc = pkgs.applyPatches {
     name = "vis-lspc";
@@ -90,6 +103,7 @@ let
           makeWrapper $b $out/bin/$(basename $b) --suffix PATH : ${lib.makeBinPath tools} \
             --set VIS_BIOME_SORT ${biomeSortClasses} \
             --set VIS_BIOME_HTML ${biomeHtml} \
+            --set VIS_BIOME_SVELTE ${biomeSvelte} \
             --set VIS_CJSON ${cjson}/lib/lua/5.5/cjson.so
         done
       '';

@@ -13,11 +13,15 @@ local function biome(extra)
 	end
 end
 
-local function sorted(path)
-	return biome()(path)
-		.. ' | biome check --write --unsafe --only=nursery/useTailwindSortedClasses --config-path="$VIS_BIOME_SORT" --stdin-file-path='
-		.. sh(path)
+local function sort_classes(format)
+	return function(path)
+		return format(path)
+			.. ' | biome check --write --unsafe --only=nursery/useTailwindSortedClasses --config-path="$VIS_BIOME_SORT" --stdin-file-path='
+			.. sh(path)
+	end
 end
+
+local sorted = sort_classes(biome())
 
 local function has_ls()
 	local ls = vis.win and lspc.get_running_ls(vis.win)
@@ -49,6 +53,7 @@ M.by_ext = {
 	ts = sorted,
 	tsx = sorted,
 	html = biome('--config-path="$VIS_BIOME_HTML"'),
+	svelte = sort_classes(biome('--config-path="$VIS_BIOME_SVELTE"')),
 	css = biome(),
 	json = biome(),
 }
