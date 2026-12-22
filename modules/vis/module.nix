@@ -51,6 +51,7 @@ let
       ./lspc-config-null.patch
       ./lspc-api.patch
       ./lspc-lifecycle.patch
+      ./lspc-parser.patch
     ];
   };
 
@@ -80,9 +81,12 @@ let
         for b in ${visPkg}/bin/*; do
           makeWrapper $b $out/bin/$(basename $b) --suffix PATH : ${lib.makeBinPath tools} \
             --set VIS_BIOME_SORT ${biomeSortClasses} \
-            --set VIS_BIOME_HTML ${biomeHtml}
+            --set VIS_BIOME_HTML ${biomeHtml} \
+            --set VIS_CJSON ${cjson}/lib/lua/5.5/cjson.so
         done
       '';
+
+  cjson = pkgs.lua55Packages.lua-cjson;
 
   colors = lib.filterAttrs (n: _: builtins.match "base0[0-9A-F]" n != null) c;
 in

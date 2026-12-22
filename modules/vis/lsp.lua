@@ -5,12 +5,61 @@ local M = vis.modes
 local L = {}
 
 L.EMPTY = {}
-local encode = lspc.json.encode
-lspc.json.encode = function(obj, as_key)
-	if obj == L.EMPTY then
-		return '[]'
+
+local json = lspc.json
+local pure_encode, pure_decode = json.encode, json.decode
+local cjson_path = os.getenv('VIS_CJSON')
+local cjson_open = cjson_path and package.loadlib(cjson_path, 'luaopen_cjson')
+local cjson_ok, cjson = pcall(cjson_open or error)
+if cjson_ok and type(cjson) == 'table' then
+	cjson = cjson.new()
+	cjson.encode_sparse_array(true)
+	local null, cnull = json.null, cjson.null
+	local empty = setmetatable({}, cjson.array_mt)
+	local function to_c(v)
+		if v == null then
+			return cnull
+		elseif v == L.EMPTY then
+			return empty
+		elseif type(v) ~= 'table' then
+			return v
+		end
+		local out = {}
+		for k, x in pairs(v) do
+			out[k] = to_c(x)
+		end
+		return out
 	end
-	return encode(obj, as_key)
+	local function from_c(v)
+		for k, x in pairs(v) do
+			if x == cnull then
+				v[k] = null
+			elseif type(x) == 'table' then
+				from_c(x)
+			end
+		end
+		return v
+	end
+	json.encode = function(obj)
+		return cjson.encode(to_c(obj))
+	end
+	json.decode = function(s)
+		local ok, v = pcall(cjson.decode, s)
+		if not ok then
+			return pure_decode(s)
+		end
+		if v == cnull then
+			return null
+		end
+		return type(v) == 'table' and from_c(v) or v
+	end
+else
+	json.encode = function(obj, as_key)
+		if obj == L.EMPTY then
+			return '[]'
+		end
+		return pure_encode(obj, as_key)
+	end
 end
 
 lspc.menu_cmd = 'fzf'
