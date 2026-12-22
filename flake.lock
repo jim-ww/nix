@@ -618,11 +618,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797937355,
-        "narHash": "sha256-N3tZ1CGR0v7k8Ak1du2D6DJ14AUhOSIApHy2mo8V7HU=",
+        "lastModified": 1797949798,
+        "narHash": "sha256-dTgedM29Pcd5rkPGxaFUoqzZWJYqf6FBOvZ45jDaESs=",
         "owner": "jim-ww",
         "repo": "kage",
-        "rev": "8436e1382055f73a75de20dc9e193ca86c7faa92",
+        "rev": "6cc3a5ea36c030c9bbe3ff14e411b17c2ed409b9",
         "type": "github"
       },
       "original": {
