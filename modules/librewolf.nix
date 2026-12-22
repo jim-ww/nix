@@ -4,9 +4,12 @@
   programs.librewolf = {
     enable = true;
     package = pkgs.wrapFirefox pkgs.librewolf-unwrapped {
+      inherit (pkgs.librewolf-unwrapped) extraPrefsFiles extraPoliciesFiles;
+      libName = "librewolf";
       cfg.speechSynthesisSupport = false;
     };
     profiles.default = {
+      storeId = "1de2ad7b";
       extensions.packages = with pkgs.nur.repos.rycee.firefox-addons; [
         ublock-origin
         keepassxc-browser
