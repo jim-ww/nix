@@ -15,6 +15,7 @@ require('hints')
 require('ux')
 require('status')
 require('delve')
+require('md')
 
 local ft = vis.ftdetect
 ft.filetypes.markdown = { name = { '%.md%.age$' } }
