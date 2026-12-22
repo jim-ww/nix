@@ -189,6 +189,7 @@ end
 
 function M.shell(cmd)
 	run('cd ' .. sh(M.root()) .. ' && ' .. (cmd or '"${SHELL:-sh}"') .. ' </dev/tty >/dev/tty 2>&1')
+	vis.events.emit('pick-shell')
 end
 
 return M
