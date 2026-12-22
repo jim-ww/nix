@@ -125,7 +125,12 @@ end
 local function preview()
 	local h = current(vis.win)
 	if h then
-		menu.view(table.concat(h.text, '\n'))
+		local colored = {}
+		for i, l in ipairs(h.text) do
+			local c = ({ ['+'] = '32', ['-'] = '31', ['@'] = '36' })[l:sub(1, 1)]
+			colored[i] = c and ('\27[' .. c .. 'm' .. l .. '\27[0m') or l
+		end
+		menu.view(table.concat(colored, '\n'))
 	end
 end
 

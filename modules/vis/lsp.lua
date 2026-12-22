@@ -520,7 +520,7 @@ function L.hover()
 		if text == '' then
 			return vis:info('no hover info')
 		end
-		menu.view(text)
+		menu.view(text, { markdown = true })
 	end)
 	if not ok then
 		vis:info('no language server')

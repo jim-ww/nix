@@ -66,11 +66,41 @@ function M.select(items, opts)
 	return items[tonumber(out:match('(%d+)'))]
 end
 
-function M.view(text)
+local function markdown(text)
+	local out, code = {}, false
+	for raw in (text .. '\n'):gmatch('([^\n]*)\n') do
+		local l = raw
+		if l:match('^%s*```') then
+			code = not code
+		elseif code then
+			out[#out + 1] = '\27[36m' .. l .. '\27[0m'
+		elseif l:match('^%s*%-%-%-+%s*$') then
+			out[#out + 1] = '\27[2m' .. string.rep('─', 40) .. '\27[0m'
+		else
+			l = l:gsub('%[([^%]]*)%]%(([^)]*)%)', function(label, url)
+				return '\27[4m' .. (label ~= '' and label or url) .. '\27[24m'
+			end)
+			l = l:gsub('`([^`]+)`', '\27[36m%1\27[39m'):gsub('%*%*([^*]+)%*%*', '\27[1m%1\27[22m')
+			out[#out + 1] = l
+		end
+	end
+	return out
+end
+
+function M.view(text, opts)
+	opts = opts or {}
 	local win = vis.win
-	local lines = {}
-	for l in (text .. '\n'):gmatch('([^\n]*)\n') do
-		lines[#lines + 1] = l:match('^```') and ('\27[2m' .. l .. '\27[0m') or l
+	local lines
+	if opts.markdown then
+		lines = markdown(text)
+	else
+		lines = {}
+		for l in (text .. '\n'):gmatch('([^\n]*)\n') do
+			lines[#lines + 1] = l
+		end
+	end
+	while #lines > 0 and lines[1] == '' do
+		table.remove(lines, 1)
 	end
 	while #lines > 0 and lines[#lines] == '' do
 		lines[#lines] = nil
@@ -79,7 +109,7 @@ function M.view(text)
 	local left = math.max(0, math.min(cursor_col(win), win.width - width))
 	local cmd = table.concat({
 		'fzf --ansi --layout=reverse --border=rounded --no-input --no-sort --no-scrollbar --disabled',
-		"--pointer=' ' --no-info --wrap",
+		"--pointer=' ' --gutter=' ' --no-info --wrap --color=bg+:-1",
 		'--height=' .. math.min(#lines + 2, 20),
 		'--margin=0,' .. math.max(0, win.width - left - width) .. ',0,' .. left,
 		'--bind=j:down,k:up,q:abort,enter:abort',
