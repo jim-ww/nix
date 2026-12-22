@@ -13,30 +13,36 @@
 }:
 let
   c = config.lib.stylix.colors.withHashtag;
+  cfg = config.vis;
 
-  tools = with pkgs; [
-    wl-clipboard
-    fzf
-    ripgrep
-    diffutils
-    gopls
-    delve
-    nil
-    sqls
-    typescript-language-server
-    vscode-langservers-extracted
-    svelte-language-server
-    tailwindcss-language-server
-    dockerfile-language-server
-    docker-compose-language-service
-    gofumpt
-    templ
-    nixfmt
-    stylua
-    ruff
-    biome
-    golangci-lint
-  ];
+  tools =
+    with pkgs;
+    [
+      wl-clipboard
+      fzf
+      ripgrep
+      diffutils
+      gopls
+      delve
+      nil
+      sqls
+      typescript-language-server
+      vscode-langservers-extracted
+      svelte-language-server
+      tailwindcss-language-server
+      dockerfile-language-server
+      docker-compose-language-service
+      gofumpt
+      templ
+      nixfmt
+      stylua
+      biome
+      golangci-lint
+    ]
+    ++ lib.optionals cfg.python.enable [
+      ruff
+      basedpyright
+    ];
 
   biomeSortClasses = pkgs.writeTextDir "biome.jsonc" (
     builtins.toJSON { linter.rules.nursery.useTailwindSortedClasses = "warn"; }
@@ -91,31 +97,38 @@ let
   colors = lib.filterAttrs (n: _: builtins.match "base0[0-9A-F]" n != null) c;
 in
 {
-  home.packages = [ vis ];
+  options.vis.python.enable = lib.mkEnableOption "Python support (basedpyright, ruff) in vis";
 
-  xdg.configFile = {
-    "vis/visrc.lua".source = ./visrc.lua;
-    "vis/pick.lua".source = ./pick.lua;
-    "vis/lsp.lua".source = ./lsp.lua;
-    "vis/fmt.lua".source = ./fmt.lua;
-    "vis/git.lua".source = ./git.lua;
-    "vis/menu.lua".source = ./menu.lua;
-    "vis/diag.lua".source = ./diag.lua;
-    "vis/lint.lua".source = ./lint.lua;
-    "vis/complete.lua".source = ./complete.lua;
-    "vis/hints.lua".source = ./hints.lua;
-    "vis/ux.lua".source = ./ux.lua;
-    "vis/status.lua".source = ./status.lua;
-    "vis/delve.lua".source = ./delve.lua;
-    "vis/md.lua".source = ./md.lua;
-    "vis/session.lua".source = ./session.lua;
-    "vis/templ.lua".source = ./templ.lua;
-    "vis/plugins/vis-lspc".source = lspc;
-    "vis/lexers".source = ./lexers;
-    "vis/vis-pairs".source = vis-pairs;
-    "vis/vis-surround".source = vis-surround;
-    "vis/vis-commentary".source = commentary;
-    "vis/themes/stylix.lua".source = ./themes/stylix.lua;
-    "vis/colors.lua".text = "return ${lib.generators.toLua { } colors}";
+  config = {
+    home.packages = [ vis ];
+
+    xdg.configFile = {
+      "vis/visrc.lua".source = ./visrc.lua;
+      "vis/pick.lua".source = ./pick.lua;
+      "vis/lsp.lua".source = ./lsp.lua;
+      "vis/fmt.lua".source = ./fmt.lua;
+      "vis/git.lua".source = ./git.lua;
+      "vis/menu.lua".source = ./menu.lua;
+      "vis/diag.lua".source = ./diag.lua;
+      "vis/lint.lua".source = ./lint.lua;
+      "vis/complete.lua".source = ./complete.lua;
+      "vis/hints.lua".source = ./hints.lua;
+      "vis/ux.lua".source = ./ux.lua;
+      "vis/status.lua".source = ./status.lua;
+      "vis/delve.lua".source = ./delve.lua;
+      "vis/md.lua".source = ./md.lua;
+      "vis/session.lua".source = ./session.lua;
+      "vis/templ.lua".source = ./templ.lua;
+      "vis/plugins/vis-lspc".source = lspc;
+      "vis/lexers".source = ./lexers;
+      "vis/vis-pairs".source = vis-pairs;
+      "vis/vis-surround".source = vis-surround;
+      "vis/vis-commentary".source = commentary;
+      "vis/themes/stylix.lua".source = ./themes/stylix.lua;
+      "vis/colors.lua".text = "return ${lib.generators.toLua { } colors}";
+    }
+    // lib.optionalAttrs cfg.python.enable {
+      "vis/python.lua".source = ./python.lua;
+    };
   };
 }

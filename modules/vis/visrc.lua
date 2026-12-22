@@ -18,6 +18,9 @@ require('delve')
 require('md')
 require('session')
 require('templ')
+if vis:module_exist('python') then
+	require('python')
+end
 
 local ft = vis.ftdetect
 ft.filetypes.markdown = { name = { '%.md%.age$' } }

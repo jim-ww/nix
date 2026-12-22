@@ -44,7 +44,6 @@ M.by_ext = {
 	templ = const('templ fmt'),
 	nix = const('nixfmt -'),
 	lua = const('stylua -'),
-	py = const('ruff format -'),
 	js = sorted,
 	jsx = sorted,
 	ts = sorted,
