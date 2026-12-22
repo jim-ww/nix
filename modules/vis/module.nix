@@ -109,6 +109,7 @@ in
     "vis/delve.lua".source = ./delve.lua;
     "vis/md.lua".source = ./md.lua;
     "vis/session.lua".source = ./session.lua;
+    "vis/templ.lua".source = ./templ.lua;
     "vis/plugins/vis-lspc".source = lspc;
     "vis/lexers".source = ./lexers;
     "vis/vis-pairs".source = vis-pairs;
