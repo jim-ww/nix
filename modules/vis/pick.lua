@@ -188,7 +188,7 @@ function M.explorer()
 end
 
 function M.shell(cmd)
-	run('cd ' .. sh(M.root()) .. ' && ' .. (cmd or '"${SHELL:-sh}"') .. ' </dev/tty >/dev/tty 2>&1')
+	run('cd ' .. sh(M.root()) .. ' && { ' .. (cmd or '"${SHELL:-sh}"') .. '; } </dev/tty >/dev/tty 2>&1')
 	vis.events.emit('pick-shell')
 end
 

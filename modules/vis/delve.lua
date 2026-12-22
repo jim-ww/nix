@@ -120,6 +120,25 @@ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function(win)
 	end
 end)
 
+local function run_tests(all)
+	local win = vis.win
+	local path = win.file.path
+	if not path or not path:match('%.go$') then
+		return vis:info('not a go file')
+	end
+	if win.file.modified then
+		vis:command('w')
+	end
+	local cmd
+	if all then
+		cmd = 'go test ./...'
+	else
+		local test = path:match('_test%.go$') and enclosing_test(win)
+		cmd = 'cd ' .. sh(path:match('^(.*)/')) .. ' && go test -v' .. (test and (' -run ' .. sh('^' .. test .. '$')) or '') .. ' .'
+	end
+	pick.shell('printf "\\033[H\\033[2J"; (' .. cmd .. '); s=$?; printf "\\n\\033[2m[exit %s] press enter\\033[0m" "$s"; read -r _')
+end
+
 vis:command_register('break-if', function(argv)
 	toggle(table.concat(argv, ' '))
 end, 'set breakpoint with condition')
@@ -130,5 +149,11 @@ vis:map(N, ' b', function()
 end, 'toggle breakpoint')
 vis:map(N, ' B', ':break-if ', 'conditional breakpoint')
 vis:map(N, '<F5>', M.start, 'debug with delve')
+vis:map(N, ' gt', function()
+	run_tests(false)
+end, 'go test: current test or package')
+vis:map(N, ' gT', function()
+	run_tests(true)
+end, 'go test: whole module')
 
 return M
