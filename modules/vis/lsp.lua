@@ -157,20 +157,8 @@ for _, key in ipairs({
 	vis:unmap(M.NORMAL, key)
 end
 
-local jump_stack = {}
-
-local function push_jump(win)
-	if win.file.path then
-		jump_stack[#jump_stack + 1] = { path = win.file.path, line = win.selection.line, col = win.selection.col }
-	end
-end
-
 function L.jump_back()
-	local pos = table.remove(jump_stack)
-	if not pos then
-		return vis:info('jump history is empty')
-	end
-	pick.open(pos.path, pos.line, pos.col)
+	pick.back()
 end
 
 local function uri_to_path(uri)
@@ -268,7 +256,6 @@ function L.go_to(method)
 			return vis:info('no ' .. label .. ' found')
 		end
 		if #locs == 1 then
-			push_jump(win)
 			return pick.open(locs[1].path, locs[1].line, locs[1].col)
 		end
 		local cache = {}
@@ -284,7 +271,6 @@ function L.go_to(method)
 		end
 		local choice = menu.select(items, { height = 16, width = 120 })
 		if choice and choice.l then
-			push_jump(win)
 			pick.open(choice.l.path, choice.l.line, choice.l.col)
 		end
 	end)
@@ -335,7 +321,6 @@ function L.symbols()
 		end
 		local choice = menu.select(items, { height = 18, width = 120 })
 		if choice then
-			push_jump(win)
 			pick.open(choice.path, choice.line, choice.col)
 		end
 	end)

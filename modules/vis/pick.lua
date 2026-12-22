@@ -29,16 +29,52 @@ local function find_win(path)
 	return nil
 end
 
-function M.open(path, line, col)
+local jumps = {}
+
+local function push_jump(win)
+	if win and win.file.path then
+		local top = jumps[#jumps]
+		local line = win.selection.line
+		if not (top and top.path == win.file.path and top.line == line) then
+			jumps[#jumps + 1] = { path = win.file.path, line = line, col = win.selection.col }
+			if #jumps > 100 then
+				table.remove(jumps, 1)
+			end
+		end
+	end
+end
+
+local function go(path, line, col)
 	local existing = path and find_win(path)
 	if existing then
 		vis.win = existing
 	elseif path and (not vis.win or vis.win.file.path ~= path) then
-		vis:command((vis.win.file.modified and 'open ' or 'e ') .. sh(path))
+		if vis.win and vis.win.file.path then
+			vis.events.emit('pick-leave', vis.win)
+		end
+		vis:command(((vis.win and vis.win.file.modified) and 'open ' or 'e ') .. sh(path))
 	end
-	if line then
-		vis.win.selection:to(tonumber(line), tonumber(col) or 1)
+	if line and vis.win then
+		local n = math.max(#vis.win.file.lines, 1)
+		vis.win.selection:to(math.min(math.max(tonumber(line) or 1, 1), n), math.max(tonumber(col) or 1, 1))
 	end
+end
+
+function M.open(path, line, col)
+	local win = vis.win
+	local moving = (path and (not win or win.file.path ~= path)) or (line and win and tonumber(line) ~= win.selection.line)
+	if moving then
+		push_jump(win)
+	end
+	go(path, line, col)
+end
+
+function M.back()
+	local pos = table.remove(jumps)
+	if not pos then
+		return vis:info('jump history is empty')
+	end
+	go(pos.path, pos.line, pos.col)
 end
 
 local function run(cmd, input)
