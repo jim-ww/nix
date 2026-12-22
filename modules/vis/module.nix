@@ -73,6 +73,7 @@ let
     patches = (old.patches or [ ]) ++ [
       ./vis-process-pool.patch
       ./vis-line-draw.patch
+      ./vis-hangup.patch
     ];
   });
 
