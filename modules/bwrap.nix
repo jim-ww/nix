@@ -85,6 +85,8 @@ let
     ''--ro-bind-try "$HOME/.config/git" "$HOME/.config/git"''
     ''--ro-bind-try "$HOME/.config/jj/config.toml" "$HOME/.config/jj/config.toml"''
     ''--ro-bind-try "$HOME/.config/jj/conf.d" "$HOME/.config/jj/conf.d"''
+    ''--ro-bind-try "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/opencode.json"''
+    ''--ro-bind-try "$HOME/.config/opencode/cli.json" "$HOME/.config/opencode/cli.json"''
     ''--dir "$HOME/.local/share/gnupg"''
     ''--ro-bind-try "$HOME/.bashrc" "$HOME/.bashrc"''
     ''--ro-bind-try "$HOME/.profile" "$HOME/.profile"''
