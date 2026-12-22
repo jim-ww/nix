@@ -99,6 +99,7 @@
           ".local/share/go"
           ".local/share/zsh"
           ".config/distrobox"
+          ".config/proton-cli"
           ".claude"
           "Downloads"
           "Games"

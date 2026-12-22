@@ -74,4 +74,5 @@ with pkgs;
   electrum
   bisq2
   tgpt
+  proton-cli
 ]
