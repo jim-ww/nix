@@ -151,6 +151,7 @@ local function flush()
 		end
 	end
 	M.run(file, true)
+	vis.events.emit('buffer-changed', file)
 end
 
 local function arm()

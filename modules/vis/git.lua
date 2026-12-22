@@ -65,6 +65,66 @@ local function refresh(file)
 	hunks[path] = parse(out or '')
 end
 
+local jobs, latest, seq = {}, {}, 0
+
+local function refresh_async(file)
+	local path = file.path
+	if not path then
+		return
+	end
+	local tmp = os.tmpname()
+	local f = io.open(tmp, 'w')
+	if not f then
+		return
+	end
+	f:write(file:content(0, file.size))
+	f:close()
+	local prev = latest[path] and jobs[latest[path]]
+	if prev then
+		prev.fd:close()
+	end
+	local dir, name = split(path)
+	seq = seq + 1
+	local pname = 'git-diff:' .. seq
+	local fd = vis:communicate(
+		pname,
+		'cd ' .. sh(dir) .. ' && h=$(mktemp) && trap \'rm -f "$h"\' EXIT && git show HEAD:./' .. sh(name)
+			.. ' > "$h" 2>/dev/null && diff -U0 "$h" ' .. sh(tmp)
+	)
+	if not fd then
+		os.remove(tmp)
+		return
+	end
+	jobs[pname] = { fd = fd, out = {}, path = path, tmp = tmp }
+	latest[path] = pname
+end
+
+vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, event, _, msg)
+	local job = jobs[name]
+	if not job then
+		return
+	end
+	if event == 'STDOUT' then
+		job.out[#job.out + 1] = msg
+		return
+	end
+	if event ~= 'EXIT' and event ~= 'SIGNAL' then
+		return
+	end
+	jobs[name] = nil
+	os.remove(job.tmp)
+	if latest[job.path] ~= name then
+		return
+	end
+	latest[job.path] = nil
+	if event == 'EXIT' then
+		hunks[job.path] = parse(table.concat(job.out))
+		vis:redraw()
+	end
+end)
+
+vis.events.subscribe('buffer-changed', refresh_async)
+
 local function current(win)
 	refresh(win.file)
 	local line = win.selection.line
