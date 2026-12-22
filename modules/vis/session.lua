@@ -138,40 +138,65 @@ end
 -- reload files changed on disk
 
 local MAX_COMPARE = 2 * 1024 * 1024
-local warned = {}
+local known = {}
 local last_check = 0
 
-local function disk_differs(file)
-	local f = io.open(file.path, 'rb')
+local function read_disk(path)
+	local f = io.open(path, 'rb')
 	if not f then
-		return false
+		return nil
 	end
 	local size = f:seek('end')
-	if size ~= file.size then
-		f:close()
-		return true
+	local data
+	if size and size <= MAX_COMPARE then
+		f:seek('set')
+		data = f:read('a')
 	end
-	if size > MAX_COMPARE then
-		f:close()
+	f:close()
+	return { size = size, data = data }
+end
+
+local function disk_changed(path)
+	local now = read_disk(path)
+	if not now then
 		return false
 	end
-	f:seek('set')
-	local data = f:read('a')
-	f:close()
-	return data ~= file:content(0, file.size)
+	local was = known[path]
+	if not was then
+		known[path] = now
+		return false
+	end
+	return now.size ~= was.size or now.data ~= was.data, now
+end
+
+local function prune()
+	local open = {}
+	for win in vis:windows() do
+		if win.file.path then
+			open[win.file.path] = true
+		end
+	end
+	for path in pairs(known) do
+		if not open[path] then
+			known[path] = nil
+		end
+	end
 end
 
 function M.check()
 	last_check = os.time()
+	prune()
 	local prev = vis.win
 	for win in vis:windows() do
 		local file = win.file
-		if file.path and disk_differs(file) then
+		local changed, now = false, nil
+		if file.path then
+			changed, now = disk_changed(file.path)
+		end
+		if changed then
+			known[file.path] = now
 			if file.modified then
-				if not warned[file.path] then
-					warned[file.path] = true
-					vis:info((file.name or file.path) .. ' changed on disk, buffer has unsaved changes')
-				end
+				vis:info((file.name or file.path) .. ' changed on disk, buffer has unsaved changes')
 			else
 				local line, col = win.selection.line, win.selection.col
 				vis.win = win
@@ -187,8 +212,16 @@ function M.check()
 	end
 end
 
+vis.events.subscribe(vis.events.WIN_OPEN, function(win)
+	if win.file.path then
+		known[win.file.path] = read_disk(win.file.path)
+	end
+end)
+
 vis.events.subscribe(vis.events.FILE_SAVE_POST, function(_, path)
-	warned[path] = nil
+	if path then
+		known[path] = read_disk(path)
+	end
 end)
 
 local pending
@@ -199,8 +232,7 @@ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function()
 	end
 	last_check = os.time()
 	for win in vis:windows() do
-		local file = win.file
-		if file.path and not (file.modified and warned[file.path]) and disk_differs(file) then
+		if win.file.path and disk_changed(win.file.path) then
 			pending = vis:communicate('session-reload', 'true')
 			return
 		end

@@ -152,7 +152,10 @@ vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file, path)
 	end
 	organizing[path] = true
 	local started = lsp.organize_imports(win, function()
-		if win.file == file and file.modified then
+		local ok, same = pcall(function()
+			return win.file == file and file.modified
+		end)
+		if ok and same and vis.win == win then
 			vis:command('w')
 		end
 		organizing[path] = nil
