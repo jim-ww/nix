@@ -59,11 +59,11 @@
           resource = "go build *";
           effect = "allow";
         }
-        {
-          action = "external_directory";
-          resource = "*";
-          effect = "ask";
-        }
+        # {
+        # action = "external_directory";
+        # resource = "*";
+        # effect = "ask";
+        # }
       ];
       context = ''
         - be concise
