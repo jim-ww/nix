@@ -63,7 +63,10 @@ let
   visPkg = pkgs.vis.overrideAttrs (old: {
     makeFlags = (old.makeFlags or [ ]) ++ [ "API=3247" ];
     configureFlags = (old.configureFlags or [ ]) ++ [ "--disable-curses" ];
-    patches = (old.patches or [ ]) ++ [ ./vis-process-pool.patch ];
+    patches = (old.patches or [ ]) ++ [
+      ./vis-process-pool.patch
+      ./vis-line-draw.patch
+    ];
   });
 
   vis =

@@ -1,0 +1,67 @@
+--- a/vis-lua.c
++++ b/vis-lua.c
+@@ -2183,6 +2183,56 @@
+ }
+ 
+ /***
++ * Overwrite displayed cells of a file line.
++ *
++ * Only affects the current frame, call from a `WIN_HIGHLIGHT` handler.
++ * Fails if the line is not visible or wraps onto multiple screen lines.
++ *
++ * @function line_draw
++ * @tparam int lineno file line number, from 1
++ * @tparam int col zero based column
++ * @tparam string text characters to draw, one cell each
++ * @tparam[opt] int id style id, cells are reset to the default style otherwise
++ * @treturn bool whether the line was drawn
++ */
++static int window_line_draw(lua_State *L) {
++	Win *win = obj_ref_check(L, 1, VIS_LUA_TYPE_WINDOW);
++	size_t lineno = checkpos(L, 2);
++	size_t col = checkpos(L, 3);
++	size_t len;
++	const char *str = luaL_checklstring(L, 4, &len);
++	u16 style_id = luaL_optinteger(L, 5, UI_STYLE_DEFAULT);
++	Ui *ui = &win->vis->ui;
++	View *view = &win->view;
++	style_id = style_id < ui->style_count ? style_id : UI_STYLE_DEFAULT;
++
++	Line *l = view->topline;
++	while (l && l->lineno != lineno && l != view->lastline)
++		l = l->next;
++	if (!l || l->lineno != lineno || (l->next && l->next->lineno == lineno)) {
++		lua_pushboolean(L, false);
++		return 1;
++	}
++
++	VisCellStyle style = vis_cell_style_merge(ui->styles[UI_STYLE_DEFAULT], ui->styles[style_id]);
++	const char *end = str + len;
++	for (const char *next = str; str < end && col < (size_t)view->width; str = next, col++) {
++		do next++; while (next < end && !ISUTF8(*next));
++		size_t n = next - str;
++		VisCell *c = &l->cells[col];
++		if (n > sizeof(c->data))
++			n = sizeof(c->data);
++		memcpy(c->data, str, n);
++		c->data_length = n;
++		c->width = 1;
++		c->multi_codepoint = 0;
++		c->style = style;
++	}
++	lua_pushboolean(L, true);
++	return 1;
++}
++
++/***
+  * Close window.
+  *
+  * After a successful call the Window reference becomes invalid and
+@@ -2219,6 +2269,7 @@
+ 	{ "style_pos", vis_lua_window_style_pos },
+ 	{ "status", window_status },
+ 	{ "draw", window_draw },
++	{ "line_draw", window_line_draw },
+ 	{ "close", window_close },
+ 	{ NULL, NULL },
+ };
