@@ -75,4 +75,5 @@ with pkgs;
   bisq2
   tgpt
   proton-cli
+  gh-dash
 ]
