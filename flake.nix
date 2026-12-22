@@ -78,6 +78,10 @@
       url = "github:MoonshotAI/kimi-code";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    jj-guard = {
+      url = "github:jim-ww/jj-guard";
+      flake = false;
+    };
   };
   outputs =
     {

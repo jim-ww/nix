@@ -593,6 +593,22 @@
         "type": "github"
       }
     },
+    "jj-guard": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797926932,
+        "narHash": "sha256-XvrdnvTt4tXYHX75+UPRLF84fXn/G5pc9Z76D2zxKBU=",
+        "owner": "jim-ww",
+        "repo": "jj-guard",
+        "rev": "9879204756385eb792738e42bb149e815a98a3e8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jim-ww",
+        "repo": "jj-guard",
+        "type": "github"
+      }
+    },
     "kage": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -875,6 +891,7 @@
         "gtr": "gtr",
         "home-manager": "home-manager",
         "itpec-sensei": "itpec-sensei",
+        "jj-guard": "jj-guard",
         "kage": "kage",
         "kimi-code": "kimi-code",
         "kpass": "kpass",

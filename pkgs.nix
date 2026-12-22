@@ -74,7 +74,4 @@ with pkgs;
   electrum
   bisq2
   tgpt
-  codex
-  opencode
-  opencode-claude-auth
 ]
