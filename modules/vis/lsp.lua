@@ -65,6 +65,7 @@ end
 lspc.menu_cmd = 'fzf'
 lspc.message_level = 2
 lspc.autoconfirm_edits = true
+lspc.workspace_edit_remember_cursor = false
 lspc.universal_root_globs = { '.git' }
 lspc.fallback_dirname_as_root = true
 
