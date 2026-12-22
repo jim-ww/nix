@@ -53,7 +53,6 @@ vis.events.subscribe(vis.events.INIT, function()
 
 	vis:map(M.NORMAL, '<C-j>', '<C-w>j', 'next window')
 	vis:map(M.NORMAL, '<C-k>', '<C-w>k', 'previous window')
-	vis:map(M.NORMAL, ' ?', ':help<Enter>', 'help')
 
 	vis:map(M.NORMAL, ' sf', pick.files, 'find file')
 	vis:map(M.NORMAL, ' sg', pick.grep, 'grep in project')

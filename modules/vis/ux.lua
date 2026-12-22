@@ -1,3 +1,5 @@
+local menu = require('menu')
+
 local M = {}
 
 local function char_class(text, i)
@@ -82,5 +84,29 @@ for _, mode in ipairs({ vis.modes.INSERT, vis.modes.REPLACE }) do
 	vis:map(mode, '<C-Right>', fwd_word, 'jump word forward')
 	vis:map(mode, '<M-Backspace>', delete_word_back, 'delete word backward')
 end
+
+local custom = { '^ ', '^%[', '^%]', '^gr', '^g[dDiO]$', '^K$', '^<C%-[ot%]]>$', '^<F%d+>$' }
+
+function M.keymap()
+	local items = {}
+	for key, help in pairs(vis:mappings(vis.modes.NORMAL)) do
+		local mine = false
+		for _, pat in ipairs(custom) do
+			mine = mine or key:match(pat) ~= nil
+		end
+		if mine and help ~= '' then
+			items[#items + 1] = { text = string.format('%-6s %s', (key:gsub(' ', '␣')), help), key = key }
+		end
+	end
+	table.sort(items, function(a, b)
+		return a.key < b.key
+	end)
+	local choice = menu.select(items, { width = 60, height = 30 })
+	if choice then
+		vis:feedkeys(choice.key)
+	end
+end
+
+vis:map(vis.modes.NORMAL, ' ?', M.keymap, 'list key bindings')
 
 return M
