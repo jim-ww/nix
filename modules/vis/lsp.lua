@@ -104,7 +104,7 @@ lspc.ls_map = {
 		name = 'tailwindcss',
 		cmd = 'tailwindcss-language-server --stdio',
 		roots = { 'package.json' },
-		settings = { tailwindCSS = { validate = true } },
+		settings = { tailwindCSS = { validate = true, includeLanguages = { templ = 'html' } } },
 	},
 }
 
