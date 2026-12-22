@@ -74,6 +74,7 @@ let
       ./vis-process-pool.patch
       ./vis-line-draw.patch
       ./vis-hangup.patch
+      ./vis-utf8-eof.patch
     ];
   });
 

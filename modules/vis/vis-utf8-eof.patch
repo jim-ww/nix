@@ -1,0 +1,26 @@
+--- a/view.c
++++ b/view.c
+@@ -432,14 +432,23 @@
+ 
+ 	str8 string = {.data = (u8 *)text, .length = text_bytes_get(view->text, view->start, size, text)};
+ 	VisCell prev_cell = {0};
++	bool refetched = false;
+ 	while (string.length > 0) {
+ 		VisCell cell = vis_cell_from_string(&string);
+ 
++		if (VisCellInvalid(cell) && refetched) {
++			/* incomplete sequence at the end of the text */
++			cell = (VisCell){.data = {0xEF, 0xBF, 0xBD}, .data_length = 3, .file_byte_count = 1, .width = 1};
++			string = str8_skip(string, 1);
++		}
++
+ 		if VisCellInvalid(cell) {
+ 			// NOTE(rnp): needs more data. read another chunk into buffer.
+ 			string.length = text_bytes_get(view->text, pos + prev_cell.file_byte_count, size, text);
+ 			string.data   = (u8 *)text;
++			refetched     = true;
+ 		} else {
++			refetched = false;
+ 			if (cell.width == 0) {
+ 				u8 current   = prev_cell.data_length;
+ 				u8 remaining = countof(prev_cell.data) - current;
