@@ -5,10 +5,11 @@ local menu = require('menu')
 local M = {}
 
 M.lint = {}
+M.virtual = true
 
 local names = { 'E', 'W', 'I', 'H' }
 local colors = { c.base08, c.base0A, c.base0C, c.base0C }
-local styles
+local styles, vt_styles
 
 local function word_end(line, col)
 	local _, e = line:find('^[%w_]+', col)
@@ -27,9 +28,9 @@ function M.list(win)
 				col = s.character + 1,
 				end_line = e.line + 1,
 				end_col = e.character + 1,
-				severity = d.severity or 1,
-				message = d.message,
-				source = d.source,
+				severity = type(d.severity) == 'number' and math.min(math.max(math.floor(d.severity), 1), 4) or 1,
+				message = tostring(d.message),
+				source = type(d.source) == 'string' and d.source or nil,
 				lsp = d,
 			}
 		end
@@ -121,6 +122,68 @@ function M.pick()
 	end
 end
 
+local function display_width(text, tw)
+	local w = 0
+	for ch in text:gmatch('[^\128-\191][\128-\191]*') do
+		w = ch == '\t' and (w - w % tw + tw) or w + 1
+	end
+	return w
+end
+
+local function truncate(text, room)
+	local n, i = 0, 1
+	for ch, nxt in text:gmatch('([^\128-\191][\128-\191]*)()') do
+		n = n + 1
+		if n == room then
+			return text:sub(1, i - 1) .. '…'
+		end
+		i = nxt
+	end
+	return text
+end
+
+local function virtual_text(win, list)
+	local vp = win.viewport
+	local first, last = vp.lines.start, vp.lines.finish
+	local best = {}
+	for _, d in ipairs(list) do
+		if d.line >= first and d.line <= last then
+			local b = best[d.line]
+			if not b then
+				best[d.line] = { d = d, n = 1 }
+			else
+				b.n = b.n + 1
+				if d.severity < b.d.severity then
+					b.d = d
+				end
+			end
+		end
+	end
+	if not next(best) then
+		return
+	end
+	if not vt_styles then
+		vt_styles = {}
+		for i, col in ipairs(colors) do
+			vt_styles[i] = vis.ui:style_push('italics,fore:' .. col)
+		end
+	end
+	local typing = vis.win == win and (vis.mode == vis.modes.INSERT or vis.mode == vis.modes.REPLACE)
+	local cur = win.selection.line
+	local tw = win.options.tabwidth or 8
+	local vw = vp.width or win.width
+	for line, b in pairs(best) do
+		if not (typing and line == cur) then
+			local col = display_width(win.file.lines[line] or '', tw) + 2
+			local room = vw - col
+			if room > 8 then
+				local msg = '■ ' .. b.d.message:gsub('%s*\n.*', '') .. (b.n > 1 and (' (+' .. (b.n - 1) .. ')') or '')
+				win:line_draw(line, col, truncate(msg, room), vt_styles[b.d.severity])
+			end
+		end
+	end
+end
+
 vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function(win)
 	local list = win.file.path and M.list(win)
 	if not list or #list == 0 then
@@ -154,6 +217,9 @@ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function(win)
 			win:style(styles[d.severity] or styles[1], start, finish)
 		end
 	end
+	if M.virtual and win.line_draw then
+		virtual_text(win, list)
+	end
 end)
 
 lspc.highlight_diagnostics = false
@@ -163,5 +229,10 @@ vis:map(N, ']d', jump(1), 'next diagnostic')
 vis:map(N, '[d', jump(-1), 'previous diagnostic')
 vis:map(N, ' q', M.show_line, 'line diagnostics')
 vis:map(N, ' sd', M.pick, 'list diagnostics')
+vis:map(N, ' id', function()
+	M.virtual = not M.virtual
+	vis:info('inline diagnostics ' .. (M.virtual and 'on' or 'off'))
+	vis:redraw()
+end, 'toggle inline diagnostics')
 
 return M
