@@ -67,7 +67,7 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 	local hint = hints.line(win) or ''
 	local room = win.width - #table.concat(left, ' » ') - #right_base - 12
 	if #hint > room then
-		hint = hint:sub(1, math.max(room - 1, 0)) .. '…'
+		hint = hint:sub(1, math.max(room - 1, 0)):gsub('[\192-\255][\128-\191]*$', '') .. '…'
 	end
 	if hint == '' then
 		room = 0
