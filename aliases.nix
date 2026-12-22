@@ -82,10 +82,10 @@ in
         gtr = "gtr -t ru";
         cld = ''
           tmux new-session -s "$(basename "$(pwd)")" -n shell \; \
-                      new-window -n agent bwrap-cwd \; \
+                      new-window -n agent "bwrap-cwd opencode" \; \
                       select-window -t 1'';
         tns = ''
-          tmux new-session -s "$(basename "$(pwd)")" -n agent bwrap-cwd \; \
+          tmux new-session -s "$(basename "$(pwd)")" -n agent "bwrap-cwd opencode" \; \
                         new-window -n shell \; \
                         select-window -t agent'';
         gomod2nix-init = "nix flake init -t github:nix-community/gomod2nix#app";
