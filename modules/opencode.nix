@@ -10,14 +10,14 @@
         wrapProgram $out/bin/opencode --add-flags --standalone
       '';
     };
+    cli.theme = {
+      name = "system";
+      mode = "system";
+    };
     settings = {
       update = "disable";
       plugins = [ "${inputs.jj-guard}/opencode" ];
       model = "claude-agent/opus";
-      cli.theme = {
-        name = "system";
-        mode = "system";
-      };
       permissions = [
         {
           action = "read";
