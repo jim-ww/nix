@@ -64,6 +64,7 @@ function M.files()
 		height = 20,
 		preview = 'head -n 200 -- {1} 2>/dev/null',
 		extra = { '--scheme=path' },
+		cwd = root,
 	})
 	if choice then
 		M.open(join(root, choice.rel))
@@ -76,7 +77,7 @@ local function grep(query, fixed)
 	local preview = 'f={1}; n={2}; s=$((n>12?n-12:1)); e=$((n+18)); [ -f "$f" ] && sed -n "${s},${e}p" "$f" 2>/dev/null'
 	local style = table.concat({
 		'--ansi --layout=reverse --border=rounded --info=inline-right --no-scrollbar',
-		'--height=20 --margin=1,4,1,4 --delimiter : --nth 4.. --pointer=">"',
+		'--height=20 --margin=1,4,1,4 --delimiter : --nth 4.. --pointer=">" --gutter=" "',
 		'--preview=' .. sh(preview) .. ' --preview-window=right,50%,border-left',
 	}, ' ')
 	local cmd

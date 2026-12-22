@@ -11,13 +11,59 @@ local icons = {
 
 local function doc_text(doc)
 	if type(doc) == 'table' then
-		return doc.value or ''
+		doc = doc.value
 	end
-	return doc or ''
+	return type(doc) == 'string' and doc or ''
 end
 
-local function strip_snippet(text)
-	return (text:gsub('%${%d+:([^}]*)}', '%1'):gsub('%$%d+', ''):gsub('%${%d+}', ''))
+local function sort_key(c)
+	return type(c.sortText) == 'string' and c.sortText or c.label
+end
+
+local function expand_snippet(s)
+	local out, len, i = {}, 0, 1
+	local stop, cursor
+	local function mark(n, default)
+		n = tonumber(n)
+		local rank = n == 0 and math.huge or n
+		if default == '' and (not stop or rank < stop) then
+			stop, cursor = rank, len
+		end
+		out[#out + 1] = default
+		len = len + #default
+	end
+	while i <= #s do
+		local c = s:sub(i, i)
+		if c == '\\' and i < #s then
+			out[#out + 1] = s:sub(i + 1, i + 1)
+			len = len + 1
+			i = i + 2
+		elseif c == '$' then
+			local n, def, nxt = s:match('^%${(%d+):([^}]*)}()', i)
+			if not n then
+				n, nxt = s:match('^%${(%d+)}()', i)
+				def = ''
+			end
+			if not n then
+				n, nxt = s:match('^%$(%d+)()', i)
+				def = ''
+			end
+			if n then
+				mark(n, def)
+				i = nxt
+			else
+				out[#out + 1] = c
+				len = len + 1
+				i = i + 1
+			end
+		else
+			local j = s:find('[\\$]', i + 1) or #s + 1
+			out[#out + 1] = s:sub(i, j - 1)
+			len = len + (j - i)
+			i = j
+		end
+	end
+	return table.concat(out), cursor or len
 end
 
 local function prefix_start(win)
@@ -39,15 +85,43 @@ local function apply(win, item, start)
 		finish = math.max(finish, range.finish)
 		text = edit.newText
 	end
+	if type(text) ~= 'string' then
+		return
+	end
+	local cursor = #text
 	if item.insertTextFormat == 2 then
-		text = strip_snippet(text)
+		text, cursor = expand_snippet(text)
 	end
 	file:delete(start, finish - start)
 	file:insert(start, text)
-	win.selection.pos = start + #text
+	win.selection.pos = start + cursor
 	if item.additionalTextEdits and #item.additionalTextEdits > 0 then
 		lspc.apply_text_edits(win, file, item.additionalTextEdits)
 	end
+end
+
+local MAX_ITEMS = 300
+
+local function score(text, q)
+	if q == '' then
+		return 0
+	end
+	text = text:lower()
+	if text:sub(1, #q) == q then
+		return 0
+	end
+	if text:find(q, 1, true) then
+		return 1
+	end
+	local pos = 1
+	for i = 1, #q do
+		pos = text:find(q:sub(i, i), pos, true)
+		if not pos then
+			return nil
+		end
+		pos = pos + 1
+	end
+	return 2
 end
 
 local function show(win, result, manual)
@@ -55,9 +129,6 @@ local function show(win, result, manual)
 	if #list == 0 then
 		return vis:info('no completions')
 	end
-	table.sort(list, function(a, b)
-		return (a.sortText or a.label) < (b.sortText or b.label)
-	end)
 	local start, word = prefix_start(win)
 	for _, c in ipairs(list) do
 		local edit = c.textEdit
@@ -70,9 +141,31 @@ local function show(win, result, manual)
 			break
 		end
 	end
+	local q = word:lower()
+	local ranked = {}
+	for _, c in ipairs(list) do
+		local sc = type(c.label) == 'string' and score(type(c.filterText) == 'string' and c.filterText or c.label, q)
+		if sc then
+			c._score = sc
+			ranked[#ranked + 1] = c
+		end
+	end
+	if #ranked == 0 then
+		return vis:info('no completions')
+	end
+	table.sort(ranked, function(a, b)
+		if a._score ~= b._score then
+			return a._score < b._score
+		end
+		return sort_key(a) < sort_key(b)
+	end)
 	local items = {}
-	for i, c in ipairs(list) do
+	for i = 1, math.min(#ranked, MAX_ITEMS) do
+		local c = ranked[i]
 		local detail = c.detail or (c.labelDetails and c.labelDetails.description) or ''
+		if type(detail) ~= 'string' then
+			detail = ''
+		end
 		items[i] = {
 			text = (icons[c.kind] or ' ') .. ' ' .. c.label .. '  \27[2m' .. detail:gsub('\n.*', '') .. '\27[0m',
 			doc = (detail ~= '' and detail .. '\n\n' or '') .. doc_text(c.documentation),

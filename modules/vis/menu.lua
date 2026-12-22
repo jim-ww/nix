@@ -18,32 +18,27 @@ local function cursor_col(win)
 	return gutter + col
 end
 
+local function field(s)
+	return (s:gsub('[\t\r]', ' '):gsub('\n', '\31'))
+end
+
 function M.select(items, opts)
 	opts = opts or {}
 	local win = vis.win
-	local dir
+	local has_doc = false
 	local lines = {}
 	for i, item in ipairs(items) do
-		lines[i] = item.text:gsub('[\t\n]', ' ') .. '\t' .. i
-		if item.doc and item.doc ~= '' then
-			if not dir then
-				local _, out = vis:pipe('', 'mktemp -d')
-				dir = out:gsub('\n$', '')
-			end
-			local f = io.open(dir .. '/' .. i, 'w')
-			if f then
-				f:write(item.doc)
-				f:close()
-			end
-		end
+		local doc = item.doc or ''
+		has_doc = has_doc or doc ~= ''
+		lines[i] = field(item.text:gsub('\n', ' ')) .. '\t' .. i .. '\t' .. field(doc)
 	end
-	local has_preview = dir ~= nil or opts.preview ~= nil
-	local width = has_preview and math.min(win.width, opts.width or 120) or math.min(win.width, opts.width or 60)
+	local has_preview = has_doc or opts.preview ~= nil
+	local width = math.min(win.width, opts.width or (has_preview and 120 or 60))
 	local left = math.max(0, math.min(cursor_col(win) - (opts.offset or 0), win.width - width))
 	local right = math.max(0, win.width - left - width)
 	local cmd = {
 		'fzf --ansi --layout=reverse --border=rounded --info=inline-right --no-scrollbar',
-		"--delimiter='\t' --with-nth=1 --nth=1 --tiebreak=begin,index --prompt='' --pointer='>'",
+		"--delimiter='\t' --with-nth=1 --nth=1 --accept-nth=2 --tiebreak=begin,index --prompt='' --pointer='>' --gutter=' '",
 		'--height=' .. math.min(#items + 4, opts.height or 14),
 		'--margin=0,' .. right .. ',0,' .. left,
 		'--bind=tab:accept --exit-0',
@@ -54,23 +49,21 @@ function M.select(items, opts)
 	end
 	if opts.preview then
 		cmd[#cmd + 1] = '--preview=' .. sh(opts.preview) .. ' --preview-window=right,50%,wrap,border-left'
-	elseif dir then
-		cmd[#cmd + 1] = "--preview='cat " .. dir .. "/{2} 2>/dev/null' --preview-window=right,55%,wrap,border-left"
+	elseif has_doc then
+		cmd[#cmd + 1] = "--preview='printf %s {3} | tr \"\\037\" \"\\n\"' --preview-window=right,55%,wrap,border-left"
 	end
 	if opts.extra then
 		for _, arg in ipairs(opts.extra) do
 			cmd[#cmd + 1] = arg
 		end
 	end
-	local status, out = vis:pipe(table.concat(lines, '\n'), table.concat(cmd, ' '))
-	if dir then
-		vis:pipe('', 'rm -rf ' .. sh(dir))
-	end
+	local prefix = opts.cwd and ('cd ' .. sh(opts.cwd) .. ' && ') or ''
+	local status, out = vis:pipe(table.concat(lines, '\n'), prefix .. table.concat(cmd, ' '))
 	vis:redraw()
 	if status ~= 0 or not out then
 		return nil
 	end
-	return items[tonumber(out:match('\t(%d+)\n?$'))]
+	return items[tonumber(out:match('(%d+)'))]
 end
 
 function M.view(text)
