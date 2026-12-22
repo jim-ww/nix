@@ -2,14 +2,6 @@
 {
   programs.opencode = {
     enable = true;
-    package = pkgs.symlinkJoin {
-      name = "opencode";
-      paths = [ pkgs.opencode ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/opencode --add-flags --standalone
-      '';
-    };
     settings = {
       update = "disable";
       plugins = [ "${inputs.jj-guard}/opencode" ];
@@ -82,5 +74,9 @@
         - NixOS, sandboxed: $HOME may lack files I have outside the sandbox
       '';
     };
+  };
+  # always use standalone
+  xdg.configFile."opencode/service.json".text = builtins.toJSON {
+    disabled = true;
   };
 }
