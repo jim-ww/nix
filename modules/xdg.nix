@@ -90,6 +90,8 @@
             "audio/webm" = audio-player;
 
             "video/vnd.avi" = video-player;
+            "video/matroska" = video-player;
+            "audio/matroska" = video-player;
             "video/x-matroska" = video-player;
             "video/mp4" = video-player;
             "video/webm" = video-player;
