@@ -63,11 +63,42 @@ end)
 
 local indent = {
 	go = { 'off', 4 },
+	templ = { 'off', 4 },
 	make = { 'off', 4 },
 	makefile = { 'off', 8 },
+	lua = { 'off', 4 },
+	javascript = { 'off', 2 },
+	typescript = { 'off', 2 },
+	json = { 'off', 2 },
+	css = { 'off', 2 },
+	html = { 'off', 2 },
+	svelte = { 'off', 2 },
 	python = { 'on', 4 },
 	rust = { 'on', 4 },
 }
+
+local function detect_indent(lines)
+	local tabs, spaces, width = 0, 0, nil
+	for i = 1, math.min(#lines, 300) do
+		local l = lines[i]
+		if l:byte(1) == 9 then
+			tabs = tabs + 1
+		else
+			local sp = l:match('^( +)[^ *]')
+			if sp and #sp >= 2 then
+				spaces = spaces + 1
+				if not width or #sp < width then
+					width = #sp
+				end
+			end
+		end
+	end
+	if tabs > spaces then
+		return 'off'
+	elseif spaces > tabs and width and width <= 8 then
+		return 'on', width
+	end
+end
 
 vis.events.subscribe(vis.events.WIN_OPEN, function(win)
 	local prev = vis.win
@@ -76,8 +107,9 @@ vis.events.subscribe(vis.events.WIN_OPEN, function(win)
 	vis:command('set relativenumbers on')
 	vis:command('set cursorline on')
 	vis:command('set showtabs on')
-	local ind = indent[win.syntax or '']
-	win.options.tabwidth = ind and ind[2] or 2
-	win.options.expandtab = (not ind) or (ind[1] == 'on')
 	vis.win = prev
+	local ind = indent[win.syntax or ''] or { 'on', 2 }
+	local expand, width = detect_indent(win.file.lines)
+	win.options.expandtab = (expand or ind[1]) == 'on'
+	win.options.tabwidth = (expand == 'on' and width) or ind[2]
 end)
