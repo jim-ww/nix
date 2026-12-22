@@ -500,16 +500,36 @@ end
 
 function L.hover()
 	local win = vis.win
-	local ok = L.request(win, 'hover', { position = L.position(win) }, function(result)
-		local text = hover_text(result and result.contents)
-		if text == '' then
+	local main = win.file.path and lspc.get_running_ls(win)
+	local servers = {}
+	for _, ls in ipairs(L.servers(win)) do
+		table.insert(servers, ls == main and 1 or #servers + 1, ls)
+	end
+	if #servers == 0 then
+		return vis:info('no language server')
+	end
+	local params = {
+		textDocument = { uri = lspc.path_to_uri(win.file.path) },
+		position = L.position(win),
+	}
+	local function try(i)
+		local ls = servers[i]
+		if not ls then
 			return vis:info('no hover info')
 		end
-		menu.view(text, { markdown = true })
-	end)
-	if not ok then
-		vis:info('no language server')
+		ls:call_text_document_method('hover', params, win, {
+			on_response = function(result)
+				local text = hover_text(type(result) == 'table' and result.contents)
+				if text:match('^%s*$') then
+					return try(i + 1)
+				end
+				if vis.win == win then
+					menu.view(text, { markdown = true })
+				end
+			end,
+		})
 	end
+	try(1)
 end
 
 vis:unmap(M.NORMAL, 'K')

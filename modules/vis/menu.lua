@@ -81,7 +81,8 @@ local function markdown(text)
 				return '\27[4m' .. (label ~= '' and label or url) .. '\27[24m'
 			end)
 			l = l:gsub('`([^`]+)`', '\27[36m%1\27[39m'):gsub('%*%*([^*]+)%*%*', '\27[1m%1\27[22m')
-			out[#out + 1] = l
+			l = l:gsub('%*([^*%s][^*]*)%*', '\27[3m%1\27[23m'):gsub('\\([%p])', '%1')
+			out[#out + 1] = l:match('^%s*$') and '' or l
 		end
 	end
 	return out
