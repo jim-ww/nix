@@ -40,7 +40,7 @@
         ./modules/opencode.nix
         inputs.vis.homeManagerModules.default
         inputs.vii.homeManagerModules.default
-        ./modules/vii
+        ./modules/vii.nix
         ./modules/wayland
         inputs.kage.homeManagerModules.default
         inputs.kpass.homeManagerModules.default

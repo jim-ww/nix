@@ -1,5 +1,29 @@
-# vii set up as an IDE, configured through vii's home-manager module
-# (programs.vii), with the key habits of the vis setup.
+/*
+  ## Keys
+  | Key | Action |
+  |---|---|
+  | `\` | lf, opening the chosen file |
+  | `␣t` / `␣ac` / `␣hd` | shell / claude / `git diff HEAD` of the file |
+  | `␣sf` `␣sg` `␣sw` `␣/` `␣sr` | files / grep / word / lines / recent files |
+  | `␣␣` | buffers |
+  | `␣?` | all bindings; Enter runs one |
+  | `<C-q>` in a picker / `]q` `[q` / `:copen` | send its places to the quickfix list / step through it / list it |
+  | `:cdo s/old/new/g` then `:wa` | replace across every quickfix place (grep → `<C-q>` → `:cdo`) |
+  | `gf` | open the file under the cursor (at `:line:col`) |
+  | `<C-j>` / `<C-k>` | next / previous window |
+  | `<C-o>` / `<C-t>` / `grb` | jump back |
+  | `gd gD grr gri grt gO K grn gra` | language server navigation, hover, rename, code actions |
+  | `␣ss` | search the project's symbols (gopls) |
+  | `]d [d` / `␣q` / `␣sd` / `␣id` | diagnostics: next, previous / line / list / toggle text |
+  | `]c [c` / `␣hp` `␣hr` `␣hb` | git hunks / preview, reset, blame |
+  | `␣f` / `␣ih` / `␣li` | format / inlay hints / server info |
+  | `gc` / `ds` `cs` `S` | comments / surround |
+  | `␣b` / `␣B` / `F5` | breakpoint / conditional breakpoint / debug with delve |
+  | `␣gt` / `␣gT` | go test at the cursor / all tests |
+  | `␣m` | toggle markdown rendering |
+  | insert `<C-s>` | signature help (also after `(` and `,`) |
+  | insert `M-b` `M-f` `M-BS` | word back, forward, delete |
+*/
 { pkgs, ... }:
 let
   # Fallback biome configs for projects without their own: tailwind class
