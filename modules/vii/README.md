@@ -13,6 +13,9 @@ Update after changing vii: `nix flake update vii`, then rebuild. The first build
 | `␣sf` `␣sg` `␣sw` `␣/` `␣sr` | files / grep / word / lines / recent files |
 | `␣␣` | buffers |
 | `␣?` | all bindings; Enter runs one |
+| `<C-q>` in a picker / `]q` `[q` / `:copen` | send its places to the quickfix list / step through it / list it |
+| `:cdo s/old/new/g` then `:wa` | replace across every quickfix place (grep → `<C-q>` → `:cdo`) |
+| `gf` | open the file under the cursor (at `:line:col`) |
 | `<C-j>` / `<C-k>` | next / previous window |
 | `<C-o>` / `<C-t>` / `grb` | jump back |
 | `gd gD grr gri grt gO K grn gra` | language server navigation, hover, rename, code actions |
