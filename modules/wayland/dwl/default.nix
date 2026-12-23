@@ -147,7 +147,7 @@ let
       tail -f "$sock" | ${hmExec "wob"} &
     fi
 
-    ${lib.getExe pkgs.cliphist} wipe
+    ${lib.getExe wl.cliphist} wipe
     ${lib.concatMapStrings serviceCmd (lib.attrValues portableServices)}
     wait
   '';
@@ -172,7 +172,7 @@ let
         ++ [
           portableFoot
           pkgs.mako
-          pkgs.cliphist
+          wl.cliphist
           pkgs.swaylock
         ]
       )

@@ -12,6 +12,11 @@
 rec {
   shell = "${pkgs.busybox}/bin/sh";
 
+  cliphist = pkgs.writeShellScriptBin "cliphist" ''
+    db_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    exec ${lib.getExe pkgs.cliphist} -db-path "$db_dir/cliphist/db" "$@"
+  '';
+
   screenshotTo = ''"${home}/Pictures/screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"'';
   screenshotPipe = "${pkgs.coreutils}/bin/tee ${screenshotTo} | ${lib.getExe' pkgs.wl-clipboard "wl-copy"} -t image/png";
 
@@ -62,7 +67,7 @@ rec {
   clipboard = [
     shell
     "-c"
-    "${lib.getExe pkgs.cliphist} list | ${lib.getExe bemenuPatched} | ${lib.getExe pkgs.cliphist} decode | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}"
+    "${lib.getExe cliphist} list | ${lib.getExe bemenuPatched} | ${lib.getExe cliphist} decode | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}"
   ];
 
   kaomojiRepo = pkgs.fetchFromGitHub {
