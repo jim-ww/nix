@@ -58,6 +58,8 @@ in
       trailing.enable = true;
       statusline.enable = true;
       readline.enable = true;
+      delve.enable = true;
+      markdown.enable = true;
       run = {
         enable = true;
         # <Space>t (a shell) is a default.

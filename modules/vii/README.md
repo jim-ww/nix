@@ -20,6 +20,10 @@ Update after changing vii: `nix flake update vii`, then rebuild. The first build
 | `]c [c` / `␣hp` `␣hr` `␣hb` | git hunks / preview, reset, blame |
 | `␣f` / `␣ih` / `␣li` | format / inlay hints / server info |
 | `gc` / `ds` `cs` `S` | comments / surround |
+| `␣b` / `␣B` / `F5` | breakpoint / conditional breakpoint / debug with delve |
+| `␣gt` / `␣gT` | go test at the cursor / all tests |
+| `␣m` | toggle markdown rendering |
+| insert `<C-s>` | signature help (also after `(` and `,`) |
 | insert `M-b` `M-f` `M-BS` | word back, forward, delete |
 
 ## Behaviour
@@ -28,3 +32,4 @@ Update after changing vii: `nix flake update vii`, then rebuild. The first build
 - Completion while typing, format on save, linting while typing (biome, ruff) or on save (golangci-lint).
 - Files changed by other programs reload; cursor positions are remembered.
 - Status line: mode (not in normal mode), file, servers, diagnostic counts, position.
+- Markdown is rendered in place on lines without the cursor.
