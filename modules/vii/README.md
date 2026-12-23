@@ -19,6 +19,7 @@ Update after changing vii: `nix flake update vii`, then rebuild. The first build
 | `<C-j>` / `<C-k>` | next / previous window |
 | `<C-o>` / `<C-t>` / `grb` | jump back |
 | `gd gD grr gri grt gO K grn gra` | language server navigation, hover, rename, code actions |
+| `␣ss` | search the project's symbols (gopls) |
 | `]d [d` / `␣q` / `␣sd` / `␣id` | diagnostics: next, previous / line / list / toggle text |
 | `]c [c` / `␣hp` `␣hr` `␣hb` | git hunks / preview, reset, blame |
 | `␣f` / `␣ih` / `␣li` | format / inlay hints / server info |
