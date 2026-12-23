@@ -30,7 +30,10 @@
     ani-cli.url = "path:./pkgs/ani-cli";
     mpv-subversive.url = "path:./pkgs/mpv-subversive";
     vis.url = "path:./modules/vis";
-    vii.url = "path:./modules/vii";
+    vii = {
+      url = "git+file:///home/jim/Projects/nix/vii";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nihongo = {
       url = "github:jim-ww/nihongo";
       inputs.nixpkgs.follows = "nixpkgs";

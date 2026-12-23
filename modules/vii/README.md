@@ -1,53 +1,30 @@
 # vii
 
-vii set up as an IDE. `config/main.go` is the configuration: a Go program passing vii packages (languages under `lang/`, UI extras under `x/`) to `app.Run`. The module builds it against the vii checkout (`git+file:///home/jim/Projects/nix/vii`) and wraps it with every tool on its PATH.
+vii set up as an IDE through vii's home-manager module (`programs.vii`), with the habits of the vis setup. `default.nix` is the whole configuration; the module generates vii's `main.go` from it, builds it and puts the tools on vii's PATH. Python is enabled in `home.nix`.
 
-Update after changing vii: `nix flake update vii`, then rebuild. `vendorHash` only changes when vii's external dependencies change.
+Update after changing vii: `nix flake update vii`, then rebuild. The first build after a vii change compiles vii's Go build cache (about a minute); configuration changes rebuild in seconds.
 
-## Editing
-
-- vim grammar with vis-style multiple selections: `<C-n>` select word / next match, `<C-x>` skip, `<C-p>` remove, `<C-j>`/`<C-k>` add cursors, `<Esc>` keep the primary
-- structural regex: `:x/re/`, `:y/re/`, `:g/re/`, `:v/re/` with `c/…/`, `i/…/`, `a/…/`, `d`
-- `gc` comments, auto-closing pairs, `ds(` `cs([` and visual `S(` surround
-- system clipboard for yanks and line deletes; small deletes go to `"-`
-- indentation detected per file
-- yanked text flashes; trailing whitespace is marked (not while typing at it)
-
-## Navigation
+## Keys
 
 | Key | Action |
 |---|---|
-| `␣sf` / `␣sg` / `␣sw` | find file / live grep / grep word under cursor |
-| `␣/` / `␣sb` / `␣sr` | lines of the buffer / buffers / recent files |
-| `gd gD grr gri grt` | definition, declaration, references, implementation, type definition |
-| `gO` | document symbols |
-| `<C-o>` / `<C-i>` | jump back / forward |
-| `]d [d` / `]c [c` | next/previous diagnostic / git hunk |
-| `:keys` | all bindings with where they come from |
+| `\` | lf, opening the chosen file |
+| `␣t` / `␣ac` / `␣hd` | shell / claude / `git diff HEAD` of the file |
+| `␣sf` `␣sg` `␣sw` `␣/` `␣sr` | files / grep / word / lines / recent files |
+| `␣␣` | buffers |
+| `␣?` | all bindings; Enter runs one |
+| `<C-j>` / `<C-k>` | next / previous window |
+| `<C-o>` / `<C-t>` / `grb` | jump back |
+| `gd gD grr gri grt gO K grn gra` | language server navigation, hover, rename, code actions |
+| `]d [d` / `␣q` / `␣sd` / `␣id` | diagnostics: next, previous / line / list / toggle text |
+| `]c [c` / `␣hp` `␣hr` `␣hb` | git hunks / preview, reset, blame |
+| `␣f` / `␣ih` / `␣li` | format / inlay hints / server info |
+| `gc` / `ds` `cs` `S` | comments / surround |
+| insert `M-b` `M-f` `M-BS` | word back, forward, delete |
 
-Cursor positions are remembered per file.
+## Behaviour
 
-## Language servers
-
-- completion while typing (merged across servers, snippets, auto-imports), `<C-Space>` on demand; `<C-n>`/`<C-p>` and `<CR>`/`<Tab>` in the menu
-- `K` hover (falls back across servers, e.g. tailwind on classes), `grn` rename, `gra` code actions
-- diagnostics: curly underline, sign, message at line end; `<C-w>d` line details, `:diagnostics` list
-- `␣ih` inlay hints, `␣f` format, `:lsp-info`, `:lsp-restart`
-
-| Language | Server | Format on save | Lint |
-|---|---|---|---|
-| Go | gopls (shared daemon, gofumpt, staticcheck, hints) | gofumpt + organize imports | golangci-lint on open/save |
-| templ | templ + tailwind | templ fmt | |
-| TS/JS | typescript-language-server + tailwind | biome (+ tailwind class sort) | biome while typing |
-| Svelte | svelteserver + tailwind | biome (full support) | |
-| HTML/CSS/JSON | vscode servers (+ tailwind) | biome | biome while typing |
-| Nix | nil | nixfmt | |
-| Lua | lua-language-server | stylua | |
-| SQL, Dockerfile, compose | sqls, docker, compose | | |
-| Python (`vii.python.enable`) | basedpyright | ruff format | ruff while typing |
-
-Tailwind attaches only in projects using it. A project's own `biome.json` wins over the module's configs. `templ generate` runs after saving a `.templ` file. Trailing whitespace and extra final newlines are trimmed on save.
-
-## Git
-
-Signs for added, changed and deleted lines, updated while typing. `␣hp` previews and `␣hr` resets a hunk, `␣hb` blames the line.
+- Theme from stylix; tabs shown with `›`; cursor line; trailing whitespace marked; yanks flash.
+- Completion while typing, format on save, linting while typing (biome, ruff) or on save (golangci-lint).
+- Files changed by other programs reload; cursor positions are remembered.
+- Status line: mode (not in normal mode), file, servers, diagnostic counts, position.

@@ -40,6 +40,7 @@
         ./modules/opencode.nix
         inputs.vis.homeManagerModules.default
         inputs.vii.homeManagerModules.default
+        ./modules/vii
         ./modules/wayland
         inputs.kage.homeManagerModules.default
         inputs.kpass.homeManagerModules.default
@@ -51,7 +52,7 @@
       stylix.targets.rofi.enable = false;
       programs.btop.enable = true;
       vis.python.enable = true;
-      vii.python.enable = true;
+      programs.vii.languages.python.enable = true;
 
       home.sessionVariables = config.env;
       home.shellAliases = config.shellAliases;
