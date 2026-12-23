@@ -10,9 +10,17 @@
         wrapProgram $out/bin/opencode --add-flags --standalone
       '';
     };
-    cli.theme = {
-      name = "system";
-      mode = "system";
+    cli = {
+      theme = {
+        name = "system";
+        mode = "system";
+      };
+      keybinds = {
+        "session.new" = "ctrl+t,<leader>n";
+        "session.tab.close" = "ctrl+w,<leader>w";
+        "variant.cycle" = "none";
+        "input.delete.word.backward" = "ctrl+backspace,alt+backspace";
+      };
     };
     settings = {
       update = "disable";
