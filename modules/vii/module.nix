@@ -26,6 +26,7 @@ let
       templ
       nixfmt
       stylua
+      lua-language-server
       biome
       golangci-lint
     ]

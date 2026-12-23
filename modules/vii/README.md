@@ -1,6 +1,6 @@
 # vii
 
-vii set up as an IDE. `config/main.go` is the configuration: a Go program importing the vii packages. The module builds it against the vii checkout (`git+file:///home/jim/Projects/nix/vii`) and wraps it with every tool on its PATH.
+vii set up as an IDE. `config/main.go` is the configuration: a Go program passing vii packages (languages under `lang/`, UI extras under `x/`) to `app.Run`. The module builds it against the vii checkout (`git+file:///home/jim/Projects/nix/vii`) and wraps it with every tool on its PATH.
 
 Update after changing vii: `nix flake update vii`, then rebuild. `vendorHash` only changes when vii's external dependencies change.
 
@@ -11,6 +11,7 @@ Update after changing vii: `nix flake update vii`, then rebuild. `vendorHash` on
 - `gc` comments, auto-closing pairs, `ds(` `cs([` and visual `S(` surround
 - system clipboard for yanks and line deletes; small deletes go to `"-`
 - indentation detected per file
+- yanked text flashes; trailing whitespace is marked (not while typing at it)
 
 ## Navigation
 
@@ -41,7 +42,7 @@ Cursor positions are remembered per file.
 | Svelte | svelteserver + tailwind | biome (full support) | |
 | HTML/CSS/JSON | vscode servers (+ tailwind) | biome | biome while typing |
 | Nix | nil | nixfmt | |
-| Lua | | stylua | |
+| Lua | lua-language-server | stylua | |
 | SQL, Dockerfile, compose | sqls, docker, compose | | |
 | Python (`vii.python.enable`) | basedpyright | ruff format | ruff while typing |
 
