@@ -618,11 +618,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797949798,
-        "narHash": "sha256-dTgedM29Pcd5rkPGxaFUoqzZWJYqf6FBOvZ45jDaESs=",
+        "lastModified": 1798069354,
+        "narHash": "sha256-0qxKy0Q5dAqAlDEQhKtB+gQDwLvK1Od/Zl0W3kSU+ac=",
         "owner": "jim-ww",
         "repo": "kage",
-        "rev": "6cc3a5ea36c030c9bbe3ff14e411b17c2ed409b9",
+        "rev": "df2dac9bb5ba7d882738c272c891217618ad6a6c",
         "type": "github"
       },
       "original": {
@@ -905,6 +905,7 @@
         "sops-nix": "sops-nix",
         "stylix": "stylix",
         "todo": "todo",
+        "vii": "vii",
         "vis": "vis"
       }
     },
@@ -1234,6 +1235,25 @@
         "owner": "jim-ww",
         "repo": "todo",
         "type": "github"
+      }
+    },
+    "vii": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798068926,
+        "narHash": "sha256-L/Ljq/OB/Hrj0c4uTm0iLLLAELMkx3mJOGGYBt9ktpI=",
+        "rev": "3cb9fc1c4977c1b4b5e666c55f5184e2750e566f",
+        "revCount": 199,
+        "type": "git",
+        "url": "file:///home/jim/Projects/nix/vii"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/jim/Projects/nix/vii"
       }
     },
     "vis": {
