@@ -82,6 +82,7 @@ in
     surround.enable = true;
     autoreload.enable = true;
     editorconfig.enable = true;
+    undofile.enable = true;
 
     extras = {
       yankflash.enable = true;
