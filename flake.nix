@@ -78,10 +78,6 @@
       url = "github:jim-ww/shiraberu";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    kimi-code = {
-      url = "github:MoonshotAI/kimi-code";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     jj-guard = {
       url = "github:jim-ww/jj-guard";
       flake = false;
@@ -152,7 +148,6 @@
             ]
             ++ [
               (pkgs.callPackage ./pkgs/retoswap.nix { })
-              inputs.kimi-code.packages.${pkgs.stdenv.hostPlatform.system}.default
             ];
         }
         home-manager.nixosModules.home-manager
