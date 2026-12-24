@@ -11,6 +11,8 @@
   | `:cdo s/old/new/g` then `:wa` | replace across every quickfix place (grep → `<C-q>` → `:cdo`) |
   | `gf` | open the file under the cursor (at `:line:col`) |
   | `<C-j>` / `<C-k>` | next / previous window |
+  | `:tabnew` / `gt` `gT` | tab pages |
+  | `!motion` / `:%!cmd` / `:!cmd` | filter text through a shell command / run one |
   | `<C-o>` / `<C-t>` / `grb` | jump back |
   | `gd gD grr gri grt gO K grn gra` | language server navigation, hover, rename, code actions |
   | `␣ss` | search the project's symbols (gopls) |
@@ -88,6 +90,8 @@ in
       readline.enable = true;
       delve.enable = true;
       markdown.enable = true;
+      filter.enable = true;
+      tabs.enable = true;
       run = {
         enable = true;
         # <Space>t (a shell) is a default.
