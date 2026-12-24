@@ -91,6 +91,9 @@ in
       };
     };
     keywordprg.enable = true;
+    gotofile.enable = true;
+    increment.enable = true;
+    lineundo.enable = true;
 
     extras = {
       yankflash.enable = true;
