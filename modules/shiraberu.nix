@@ -3,16 +3,21 @@
     enable = true;
     providers = {
       videos = [ "all" ];
-      images = [ "all" ];
+      images = [
+        "all"
+        "-9gag" # unrelated results
+        "-lemmy" # unrelated results
+        "-gab" # unrelated results
+      ];
       default = [
-        "ddg"
-        #"all"
+        "all"
         #"-brave"
         #"-reddit"
         #"-startpage"
         #"-yahoo"
       ];
     };
-    timeout = "15s";
+    timeout = "10s";
+    safeSearch = "off";
   };
 }

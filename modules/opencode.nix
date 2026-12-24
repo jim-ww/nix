@@ -26,6 +26,10 @@
       update = "disable";
       plugins = [ "${inputs.jj-guard}/opencode" ];
       model = "claude-agent/opus";
+      providers.claude-agent.models.opus-5-6 = {
+        modelID = "claude-opus-5-6";
+        name = "Opus 5.6";
+      };
       permissions = [
         {
           action = "read";

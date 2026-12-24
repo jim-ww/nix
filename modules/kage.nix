@@ -8,7 +8,6 @@
       debug = true;
       storage.password_cmd = "cat /run/secrets/kage-key";
       media.attachments_dir = "${config.xdg.configHome}/kage/attachments";
-      media.avatars_disabled = false;
       encryption.gpg_disabled = true;
       chats.link_previews = true;
     };
