@@ -39,7 +39,11 @@ in
   programs.vii = {
     enable = true;
 
-    options.settings.tabMarker = "›";
+    options.settings = {
+      tabMarker = "›";
+      foldMethod = "treesitter";
+      foldLevel = 99;
+    };
 
     languages = {
       go.enable = true;
