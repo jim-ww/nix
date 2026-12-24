@@ -50,7 +50,6 @@
       stylix.targets.qt.enable = false;
       stylix.targets.rofi.enable = false;
       programs.btop.enable = true;
-      programs.vii.languages.python.enable = true;
 
       home.sessionVariables = config.env;
       home.shellAliases = config.shellAliases;

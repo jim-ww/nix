@@ -3,7 +3,7 @@
   | Key | Action |
   |---|---|
   | `\` | lf, opening the chosen file |
-  | `␣t` / `␣ac` / `␣hd` | shell / claude / `git diff HEAD` of the file |
+  | `␣t` / `␣ac` / `␣hd` | `$SHELL` / claude / `git diff HEAD` of the file |
   | `␣sf` `␣sg` `␣sw` `␣/` `␣sr` | files / grep / word / lines / recent files |
   | `␣␣` | buffers |
   | `␣?` | all bindings; Enter runs one |
@@ -26,8 +26,8 @@
 */
 { pkgs, ... }:
 let
-  # Fallback biome configs for projects without their own: tailwind class
-  # sorting, HTML formatting, full Svelte support.
+  # Fallback biome config for projects without their own: tailwind class
+  # sorting and full HTML support.
   sortClasses = {
     html.experimentalFullSupportEnabled = true;
     linter.rules.nursery.useTailwindSortedClasses = "warn";
@@ -64,12 +64,16 @@ in
       tailwind.enable = true;
       nix.enable = true;
       lua.enable = true;
+      python.enable = true;
       sql.enable = true;
       docker.enable = true;
     };
 
     git.enable = true;
-    pick.enable = true;
+    pick = {
+      enable = true;
+      settings.keys.buffers = "<Space><Space>";
+    };
     session.enable = true;
     comment.enable = true;
     pairs.enable = true;
@@ -120,7 +124,6 @@ in
       "<C-k>" = "window-prev";
       "<C-t>" = "jump-back";
       "grb" = "jump-back";
-      "<Space><Space>" = "pick-buffers";
       "<Space>q" = "line-diagnostics";
       "<Space>sd" = "diagnostics";
       "<Space>id" = "toggle-diagnostic-text";
