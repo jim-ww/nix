@@ -81,6 +81,7 @@ in
     pairs.enable = true;
     surround.enable = true;
     autoreload.enable = true;
+    editorconfig.enable = true;
 
     extras = {
       yankflash.enable = true;
