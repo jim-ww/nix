@@ -29,7 +29,6 @@
     };
     ani-cli.url = "path:./pkgs/ani-cli";
     mpv-subversive.url = "path:./pkgs/mpv-subversive";
-    vis.url = "path:./modules/vis";
     vii = {
       url = "git+file:///home/jim/Projects/nix/vii";
       inputs.nixpkgs.follows = "nixpkgs";
