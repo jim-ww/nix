@@ -39,11 +39,7 @@ in
   programs.vii = {
     enable = true;
 
-    options.settings = {
-      tabMarker = "›";
-      foldMethod = "treesitter";
-      foldLevel = 99;
-    };
+    options.settings.tabMarker = "›";
 
     languages = {
       go.enable = true;
@@ -87,6 +83,14 @@ in
     autoreload.enable = true;
     editorconfig.enable = true;
     undofile.enable = true;
+    fold = {
+      enable = true;
+      settings = {
+        method = "treesitter";
+        level = 99;
+      };
+    };
+    keywordprg.enable = true;
 
     extras = {
       yankflash.enable = true;
