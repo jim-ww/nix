@@ -1,8 +1,13 @@
 {
   pkgs,
   lib,
+  inputs,
   ...
 }:
+let
+  # unstable ollama-vulkan is often not in the binary cache yet
+  ollama = inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ollama-vulkan;
+in
 {
   # impermanence directory mount fix
   systemd.services.ollama.serviceConfig = {
@@ -16,7 +21,7 @@
     # gguf-derived stops include <|message_model|>/<|end_message|>, which end generation
     # before/after the thinking block -> empty reply. Create a variant with sane stops.
     postStart = ''
-      ${lib.getExe pkgs.ollama-vulkan} create inkling2 -f ${pkgs.writeText "Modelfile" ''
+      ${lib.getExe ollama} create inkling2 -f ${pkgs.writeText "Modelfile" ''
         FROM hf.co/AtomicChat/Inkling-2-Mini-Uncensored-GGUF:AD-IQ3_XXS
         PARAMETER stop <|message_user|>
         PARAMETER stop <|message_system|>
@@ -26,7 +31,7 @@
   };
   services.ollama = {
     enable = true;
-    package = pkgs.ollama-vulkan;
+    package = ollama;
     syncModels = true; # remove models not specified below
     loadModels = [
       "hf.co/bartowski/L3-8B-Stheno-v3.2-GGUF:Q4_K_M" # RP, load 15.2-15.4s | prefill 38.1 t/s | gen 5.42 t/s

@@ -54,7 +54,7 @@ with pkgs;
   go_1_27
   gcc
   gnumake
-  python3Minimal
+  (removeAttrs python3Minimal [ "doc" ]) # its doc (sphinx) fails to build
   nodejs-slim
   pnpm
   curlie
@@ -66,14 +66,13 @@ with pkgs;
   goose
   goreleaser
 
-  anki
   godot
   tailcat
   fluidsynth
   csound
-  electrum
   bisq2
   tgpt
   proton-cli
   gh-dash
+  opentofu
 ]

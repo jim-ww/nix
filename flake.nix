@@ -1,7 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    #nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -30,7 +30,7 @@
     ani-cli.url = "path:./pkgs/ani-cli";
     mpv-subversive.url = "path:./pkgs/mpv-subversive";
     vii = {
-      url = "git+file:///home/jim/Projects/nix/vii";
+      url = "github:jim-ww/vii";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nihongo = {
@@ -91,7 +91,6 @@
       self,
       nixpkgs,
       nur,
-      #nixpkgs-stable,
       home-manager,
       stylix,
       sops-nix,
@@ -104,7 +103,7 @@
       revision = {
         system.configurationRevision = self.rev or self.dirtyRev or null;
       };
-      #stablePkgs = nixpkgs-stable.legacyPackages.${system};
+      stablePkgs = inputs.nixpkgs-stable.legacyPackages.${system};
       mainArgs = {
         inherit
           inputs
@@ -138,7 +137,6 @@
         stylix.nixosModules.stylix
         sops-nix.nixosModules.sops
         {
-          # with stablePkgs;
           packages =
             map (n: inputs.${n}.packages.${system}.default) [
               "nihongo"
@@ -151,6 +149,10 @@
             ]
             ++ [
               (pkgs.callPackage ./pkgs/retoswap.nix { })
+            ]
+            ++ [
+              stablePkgs.electrum
+              stablePkgs.anki # unstable anki fails: uv can't resolve meteorjson offline
             ];
         }
         home-manager.nixosModules.home-manager
@@ -166,6 +168,12 @@
             inputs.ani-cli.overlays.default
             inputs.mpv-subversive.overlays.default
             inputs.alda-player.overlays.default
+            (final: prev: {
+              # unrar-wrapper pulls unar -> gnustep-base, which fails to build
+              facetimehd-calibration = prev.facetimehd-calibration.override {
+                unrar-wrapper = final.unrar;
+              };
+            })
           ];
         }
       ];
