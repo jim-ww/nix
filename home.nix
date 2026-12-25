@@ -44,12 +44,14 @@
         inputs.kage.homeManagerModules.default
         inputs.kpass.homeManagerModules.default
         inputs.shiraberu.homeManagerModules.default
+        inputs.promptus.homeManagerModules.default
       ];
 
       stylix.targets.fzf.enable = false;
       stylix.targets.qt.enable = false;
       stylix.targets.rofi.enable = false;
       programs.btop.enable = true;
+      programs.promptus.enable = true;
 
       home.sessionVariables = config.env;
       home.shellAliases = config.shellAliases;

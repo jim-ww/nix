@@ -860,6 +860,26 @@
         "type": "github"
       }
     },
+    "promptus": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798157889,
+        "narHash": "sha256-5n8R4t1yOhltSrn43cRgjXxLTnTuQelc2NFgC2eyLJI=",
+        "owner": "jim-ww",
+        "repo": "promptus",
+        "rev": "d3e17783fd567e4b44a2356c346ddfba71271b7b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jim-ww",
+        "repo": "promptus",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "alda-player": "alda-player",
@@ -880,6 +900,7 @@
         "nixpkgs": "nixpkgs_2",
         "nur": "nur",
         "preservation": "preservation",
+        "promptus": "promptus",
         "shiraberu": "shiraberu",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
@@ -1222,10 +1243,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1798143063,
-        "narHash": "sha256-uV7p95uH39qB0ggbVbx3Z6gbgFXy6I8EzpKC7WtAo3E=",
-        "rev": "23dbbbc2272355e7e87152bd255ccfcf03a854e4",
-        "revCount": 321,
+        "lastModified": 1798158490,
+        "narHash": "sha256-OVUYqnB4S9Sht/3abuLMW6hLCmP5gZ7abOWE5OZJ49o=",
+        "rev": "ba88f5048c6bba0ed122ec653156c2e388c0c214",
+        "revCount": 356,
         "type": "git",
         "url": "file:///home/jim/Projects/nix/vii"
       },
