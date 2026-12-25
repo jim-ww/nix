@@ -1,5 +1,6 @@
 { pkgs, ... }:
 {
+  programs.nix-index.enableBashIntegration = false;
   programs.bash.enableLsColors = false;
   programs.bash.interactiveShellInit = ''
     source ${pkgs.runCommand "dircolors.bash" { } "${pkgs.coreutils}/bin/dircolors -b > $out"}

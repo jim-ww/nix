@@ -92,6 +92,7 @@
         - never blame a stale binary; I test with `go run .`
         - test TUI apps with a tmux session, if needed
         - NixOS, sandboxed: $HOME may lack files I have outside the sandbox
+        - never try to reading any secrets
       '';
     };
   };

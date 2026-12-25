@@ -10,7 +10,8 @@
         "-gab" # unrelated results
       ];
       default = [
-        "all"
+        # "all"
+        "ddg"
         #"-brave"
         #"-reddit"
         #"-startpage"
