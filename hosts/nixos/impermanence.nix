@@ -97,7 +97,7 @@
           ".local/share/tealdeer"
           ".local/share/pnpm"
           ".local/share/go"
-          ".local/share/zsh"
+          ".local/share/bash"
           ".config/distrobox"
           ".config/proton-cli"
           ".claude"

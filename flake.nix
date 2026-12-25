@@ -130,7 +130,6 @@
         ./modules/podman.nix
         ./modules/rclone.nix
         ./modules/mpv.nix
-        ./modules/zsh.nix
         ./modules/bash.nix
         ./modules/nix.nix
         ./modules/wayland/dwl
