@@ -105,6 +105,8 @@ in
       markdown.enable = true;
       filter.enable = true;
       tabs.enable = true;
+      wordcomplete.enable = true;
+      pathcomplete.enable = true;
       run = {
         enable = true;
         # <Space>t (a shell) is a default.
