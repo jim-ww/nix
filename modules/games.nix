@@ -2,6 +2,8 @@
 {
   programs.gamemode.enable = true;
 
+  boot.kernelModules = [ "ntsync" ];
+
   programs.gamescope = {
     enable = true;
     capSysNice = true;
