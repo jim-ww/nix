@@ -15,6 +15,7 @@
 
   environment.systemPackages = [
     pkgs.umu-launcher
+    pkgs.ryzenadj
   ];
 
   programs.steam = {
