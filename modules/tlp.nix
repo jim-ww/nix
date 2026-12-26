@@ -12,6 +12,7 @@
       CPU_MAX_PERF_ON_BAT = 25;
       CPU_BOOST_ON_AC = 1;
       CPU_BOOST_ON_BAT = 0;
+      PLATFORM_PROFILE_ON_AC = "performance";
       USB_AUTOSUSPEND = 0;
       STOP_CHARGE_THRESH_BAT1 = "85";
       STOP_CHARGE_THRESH_BAT0 = "85";
