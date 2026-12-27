@@ -18,7 +18,7 @@ rec {
   '';
 
   screenshotTo = ''"${home}/Pictures/screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"'';
-  screenshotSound = "(${pkgs.libcanberra-gtk3}/bin/canberra-gtk-play -i audio-volume-change -V 15 &)";
+  screenshotSound = "(${pkgs.libcanberra-gtk3}/bin/canberra-gtk-play -i dialog-information -V 5 &)";
   screenshotPipe = "${pkgs.coreutils}/bin/tee ${screenshotTo} | ${lib.getExe' pkgs.wl-clipboard "wl-copy"} -t image/png && ${screenshotSound}";
 
   screenshot = [
