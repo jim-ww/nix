@@ -24,13 +24,13 @@ rec {
   screenshot = [
     shell
     "-c"
-    ''geometry="$(${lib.getExe pkgs.slurp})" || exit 1; ${lib.getExe pkgs.grim} -g "$geometry" - | ${screenshotPipe}''
+    ''geometry="$(${lib.getExe pkgs.slurp})" || exit 1; ${lib.getExe pkgs.grim} -l 1 -g "$geometry" - | ${screenshotPipe}''
   ];
 
   screenshotFull = [
     shell
     "-c"
-    "${lib.getExe pkgs.grim} - | ${screenshotPipe}"
+    "${lib.getExe pkgs.grim} -l 1 - | ${screenshotPipe}"
   ];
 
   fileManager = [
