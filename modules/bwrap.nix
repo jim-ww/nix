@@ -80,7 +80,6 @@ let
     ''--bind "$HOME/.cache/sandbox" "$HOME"''
     ''--bind "/state$HOME/.claude" "$HOME/.claude"''
     ''--bind "/state$HOME/.claude.json" "$HOME/.claude.json"''
-    ''--bind "/state$HOME/.cache" "$HOME/.cache"''
     ''--bind "/persistent$HOME/.local/share/itpec-sensei" "$HOME/.local/share/itpec-sensei"''
     ''--ro-bind-try "$HOME/.config/git" "$HOME/.config/git"''
     ''--ro-bind-try "$HOME/.config/jj/config.toml" "$HOME/.config/jj/config.toml"''
