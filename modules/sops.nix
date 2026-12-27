@@ -35,5 +35,7 @@
     kage-acc1.owner = config.user;
     kage-acc1-passw.owner = config.user;
     kage-acc2-passw.owner = config.user;
+    kage-acc3.owner = config.user;
+    kage-acc3-passw.owner = config.user;
   };
 }

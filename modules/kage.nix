@@ -27,6 +27,11 @@
         jidFile = "/run/secrets/oa-xmpp-jid";
         passwordFile = "/run/secrets/oa-xmpp-passw";
       }
+      {
+        alias = "backup";
+        jidFile = "/run/secrets/kage-acc3";
+        passwordFile = "/run/secrets/kage-acc3-passw";
+      }
     ];
   };
 }
