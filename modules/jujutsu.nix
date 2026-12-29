@@ -2,6 +2,7 @@
   programs.jujutsu = {
     enable = true;
     settings = {
+      git.private-commits = "~signed()"; # refuse to push unsigned commits
       signing = {
         behavior = "drop";
         backend = "gpg";
