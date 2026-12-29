@@ -1,6 +1,5 @@
 # TODO:
 # - use tmpfs for whole sandbox, only having /tmp with persistance?
-# - isolate network (no tailscale reachability)
 # - if .git present in mounted pwd dir, then mount .git separately, read-only, to prevent code execution on pre-commit, etc
 {
   pkgs,
@@ -8,6 +7,44 @@
   ...
 }:
 let
+  # Mapped by pasta to the host resolver, which only listens on loopback.
+  dnsAddr = "169.254.1.1";
+
+  resolvConf = pkgs.writeText "sandbox-resolv.conf" ''
+    nameserver ${dnsAddr}
+    options edns0
+  '';
+
+  netRules = pkgs.writeText "sandbox.nft" ''
+    table inet sandbox {
+      chain output {
+        type filter hook output priority 0; policy accept;
+        oifname "lo" accept
+        ip daddr ${dnsAddr} meta l4proto { tcp, udp } th dport 53 accept
+        meta nfproto ipv6 reject
+        ip daddr {
+          0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16,
+          172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15,
+          224.0.0.0/4, 240.0.0.0/4
+        } reject
+      }
+    }
+  '';
+
+  # Runs a command in a network namespace that reaches the internet, but not
+  # the host, LAN or tailnet. Ports it listens on are available on the host's
+  # loopback. IPv6 is off, since LAN hosts have global addresses there.
+  publicNet = pkgs.writeShellScript "public-net" ''
+    exec ${pkgs.passt}/bin/pasta \
+      --quiet --config-net --ipv4-only --no-map-gw \
+      --dns-forward ${dnsAddr} \
+      --tcp-ports 127.0.0.1/auto --udp-ports none \
+      --tcp-ns none --udp-ns none \
+      --host-lo-to-ns-lo \
+      -- ${pkgs.runtimeShell} -c \
+      '${pkgs.nftables}/bin/nft -f ${netRules} && exec "$@"' sh "$@"
+  '';
+
   baseArgs = [
     "--ro-bind"
     "/usr"
@@ -22,8 +59,8 @@ let
     "/run/current-system"
     "/run/current-system"
     "--ro-bind"
-    "/run/systemd/resolve"
-    "/run/systemd/resolve"
+    "${resolvConf}"
+    "/run/systemd/resolve/stub-resolv.conf"
     "--symlink"
     "/usr/lib"
     "/lib"
@@ -49,6 +86,10 @@ let
     "/tmp"
     "--unshare-all"
     "--unshare-user"
+    "--uid"
+    "$(id -u)"
+    "--gid"
+    "$(id -g)"
     "--disable-userns"
     "--die-with-parent"
     "--cap-drop"
@@ -156,6 +197,7 @@ let
       args = baseArgs ++ (if net then [ "--share-net" ] else [ ]);
       argsStr = builtins.concatStringsSep " " (map (a: "\"${a}\"") args);
       bindsStr = builtins.concatStringsSep " \\\n      " homeBinds;
+      netWrapper = pkgs.lib.optionalString net "${publicNet} ";
     in
     if cwdBind then
       pkgs.writeShellScriptBin name ''
@@ -175,7 +217,7 @@ let
         exec {CWD_LOCKFD}<"$TARGET"
         ${pkgs.util-linux}/bin/flock -s "$CWD_LOCKFD"
         ${guiPreamble}
-        ${pkgs.bubblewrap}/bin/bwrap \
+        ${netWrapper}${pkgs.bubblewrap}/bin/bwrap \
           ${argsStr} \
           ${bindsStr} \
           "''${GUI_ARGS[@]}" \
@@ -197,7 +239,7 @@ let
       pkgs.writeShellScriptBin name ''
         mkdir -p "$HOME/.cache/sandbox"
         ${guiPreamble}
-        ${pkgs.bubblewrap}/bin/bwrap \
+        ${netWrapper}${pkgs.bubblewrap}/bin/bwrap \
           ${argsStr} \
           ${bindsStr} \
           "''${GUI_ARGS[@]}" \
