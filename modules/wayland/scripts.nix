@@ -94,20 +94,31 @@ rec {
     "cd ${documents} && exec ${editor} TODO.md"
   ];
 
-  pickProject = cmd: [
+  pickProject = open: [
     shell
     "-c"
     ''
       dir=$(for d in ${home}/Projects/*/; do basename "$d"; done | ${lib.getExe bemenuPatched} -i -p projects) || exit 0
       cd "${home}/Projects/$dir" || exit 1
-      exec ${cmd}
+      # tmux replaces these in session names
+      name=$(printf '%s' "$dir" | tr '.:' '__')
+      ${open}
     ''
   ];
 
-  projects = pickProject term;
+  projects = pickProject ''
+    tmux has-session -t "=$name" 2>/dev/null && exec ${term} tmux attach -t "=$name"
+    exec ${term} tmux new-session -s "$name"
+  '';
 
-  # Keeps the window open on failure, so the error stays readable.
-  projectsAgent = pickProject "${term} sh -c 'oc || read -r _'";
+  projectsAgent = pickProject ''
+    if ! tmux has-session -t "=$name" 2>/dev/null; then
+      tmux new-session -d -s "$name" -n agent agent
+    elif ! tmux list-windows -t "=$name" -F '#{window_name}' | grep -qx agent; then
+      tmux new-window -d -t "=$name:" -n agent agent
+    fi
+    exec ${term} tmux attach -t "=$name" ';' select-window -t "=$name:=agent"
+  '';
 
   notesAll = [
     term
