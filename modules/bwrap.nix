@@ -92,9 +92,29 @@ let
     ''--ro-bind-try "$HOME/.bash_profile" "$HOME/.bash_profile"''
   ];
 
+  wlSandboxSocket =
+    pkgs.runCommandCC "wl-sandbox-socket"
+      {
+        nativeBuildInputs = [
+          pkgs.pkg-config
+          pkgs.wayland-scanner
+        ];
+        buildInputs = [ pkgs.wayland ];
+        meta.mainProgram = "wl-sandbox-socket";
+      }
+      ''
+        xml=${pkgs.wayland-protocols}/share/wayland-protocols/staging/security-context/security-context-v1.xml
+        wayland-scanner client-header "$xml" security-context-v1-client-protocol.h
+        wayland-scanner private-code "$xml" security-context-v1-protocol.c
+        mkdir -p $out/bin
+        $CC -O2 -Wall -I. -o $out/bin/wl-sandbox-socket \
+          ${./bwrap/wl-sandbox-socket.c} security-context-v1-protocol.c \
+          $(pkg-config --cflags --libs wayland-client)
+      '';
+
   mkGuiPreamble = talk: ''
     RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-    WAYLAND_SOCK="$RUNTIME_DIR/''${WAYLAND_DISPLAY:-wayland-1}"
+    WAYLAND_SOCK="$RUNTIME_DIR/bwrap-wayland-$$"
     DBUS_PROXY_SOCKET="$RUNTIME_DIR/bwrap-dbus-$$"
 
     ${pkgs.xdg-dbus-proxy}/bin/xdg-dbus-proxy \
@@ -102,8 +122,14 @@ let
       --filter \
       ${pkgs.lib.concatMapStrings (n: "--talk=${n} ") talk}&
     DBUS_PROXY_PID=$!
-    trap 'kill "$DBUS_PROXY_PID" 2>/dev/null; rm -f "$DBUS_PROXY_SOCKET"' EXIT
+    WAYLAND_PID=
+    if [ -S "$RUNTIME_DIR/''${WAYLAND_DISPLAY:-wayland-0}" ]; then
+      ${pkgs.lib.getExe wlSandboxSocket} "$WAYLAND_SOCK" &
+      WAYLAND_PID=$!
+    fi
+    trap 'kill "$DBUS_PROXY_PID" $WAYLAND_PID 2>/dev/null; rm -f "$DBUS_PROXY_SOCKET" "$WAYLAND_SOCK"' EXIT
     for _ in $(seq 1 50); do [ -S "$DBUS_PROXY_SOCKET" ] && break; sleep 0.1; done
+    while [ -n "$WAYLAND_PID" ] && [ ! -S "$WAYLAND_SOCK" ] && kill -0 "$WAYLAND_PID" 2>/dev/null; do sleep 0.02; done
 
     GUI_ARGS=(
       --dir "$RUNTIME_DIR"
@@ -112,13 +138,7 @@ let
       --setenv XDG_RUNTIME_DIR "$RUNTIME_DIR"
     )
     if [ -S "$WAYLAND_SOCK" ]; then
-      GUI_ARGS+=(--ro-bind "$WAYLAND_SOCK" "$WAYLAND_SOCK" --setenv WAYLAND_DISPLAY "''${WAYLAND_DISPLAY:-wayland-1}")
-    fi
-    if [ -d /tmp/.X11-unix ]; then
-      GUI_ARGS+=(--ro-bind /tmp/.X11-unix /tmp/.X11-unix --setenv DISPLAY "''${DISPLAY:-:0}")
-    fi
-    if [ -n "$XAUTHORITY" ] && [ -f "$XAUTHORITY" ]; then
-      GUI_ARGS+=(--ro-bind "$XAUTHORITY" "$XAUTHORITY" --setenv XAUTHORITY "$XAUTHORITY")
+      GUI_ARGS+=(--ro-bind "$WAYLAND_SOCK" "$RUNTIME_DIR/wayland-0" --setenv WAYLAND_DISPLAY wayland-0)
     fi
   '';
 
@@ -177,7 +197,7 @@ let
       pkgs.writeShellScriptBin name ''
         mkdir -p "$HOME/.cache/sandbox"
         ${guiPreamble}
-        exec ${pkgs.bubblewrap}/bin/bwrap \
+        ${pkgs.bubblewrap}/bin/bwrap \
           ${argsStr} \
           ${bindsStr} \
           "''${GUI_ARGS[@]}" \
@@ -260,6 +280,12 @@ let
     ]}
 
     EXTRA_ARGS=()
+    if [ -d /tmp/.X11-unix ]; then
+      EXTRA_ARGS+=(--ro-bind /tmp/.X11-unix /tmp/.X11-unix --setenv DISPLAY "''${DISPLAY:-:0}")
+    fi
+    if [ -n "$XAUTHORITY" ] && [ -f "$XAUTHORITY" ]; then
+      EXTRA_ARGS+=(--ro-bind "$XAUTHORITY" "$XAUTHORITY" --setenv XAUTHORITY "$XAUTHORITY")
+    fi
     if [ -S "$RUNTIME_DIR/pipewire-0" ]; then
       EXTRA_ARGS+=(--ro-bind "$RUNTIME_DIR/pipewire-0" "$RUNTIME_DIR/pipewire-0")
     fi
