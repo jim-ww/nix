@@ -38,7 +38,6 @@
         ./modules/kpass.nix
         ./modules/shiraberu.nix
         ./modules/opencode.nix
-        ./modules/opencode-daemon.nix
         inputs.vii.homeManagerModules.default
         ./modules/vii.nix
         ./modules/wayland
