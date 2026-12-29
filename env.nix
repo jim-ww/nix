@@ -40,6 +40,10 @@ in
       WRANGLER_SEND_METRICS = "false";
       OLLAMA_NOHISTORY = 1;
 
+      # bash + promptus
+      HISTSIZE = 3000;
+      HISTFILESIZE = 6000;
+
       SHARDIC_KEY_FILE = "/run/secrets/shardic-key";
 
       # Unclutter home dir
