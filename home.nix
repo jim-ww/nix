@@ -38,6 +38,7 @@
         ./modules/kpass.nix
         ./modules/shiraberu.nix
         ./modules/opencode.nix
+        ./modules/agent.nix
         inputs.vii.homeManagerModules.default
         ./modules/vii.nix
         ./modules/wayland
