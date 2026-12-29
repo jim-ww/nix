@@ -113,6 +113,12 @@ let
     "LANG"
     "$LANG"
     "--setenv"
+    "EDITOR"
+    "${config.editor}"
+    "--setenv"
+    "VISUAL"
+    "${config.editor}"
+    "--setenv"
     "XDG_CACHE_HOME"
     "$HOME/.cache"
   ];
