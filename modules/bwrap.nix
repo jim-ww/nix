@@ -34,13 +34,12 @@ let
   # Runs a command in a network namespace that reaches the internet, but not
   # the host, LAN or tailnet. Ports it listens on are available on the host's
   # loopback. IPv6 is off, since LAN hosts have global addresses there.
-  # BWRAP_HOST_PORT makes one port of the host's loopback reachable.
   publicNet = pkgs.writeShellScript "public-net" ''
     exec ${pkgs.passt}/bin/pasta \
       --quiet --config-net --ipv4-only --no-map-gw \
       --dns-forward ${dnsAddr} \
       --tcp-ports 127.0.0.1/auto --udp-ports none \
-      --tcp-ns "''${BWRAP_HOST_PORT:-none}" --udp-ns none \
+      --tcp-ns none --udp-ns none \
       --host-lo-to-ns-lo \
       -- ${pkgs.runtimeShell} -c \
       '${pkgs.nftables}/bin/nft -f ${netRules} && exec "$@"' sh "$@"
