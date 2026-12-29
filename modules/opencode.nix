@@ -11,6 +11,7 @@
       '';
     };
     cli = {
+      session.sidebar = "hide";
       theme = {
         name = "system";
         mode = "system";
@@ -20,6 +21,10 @@
         "session.tab.close" = "ctrl+w,<leader>w";
         "variant.cycle" = "none";
         "input.delete.word.backward" = "ctrl+backspace,alt+backspace";
+      };
+      attention = {
+        notifications = true;
+        sound = true;
       };
     };
     settings = {
