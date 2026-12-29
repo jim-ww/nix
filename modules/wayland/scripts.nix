@@ -112,12 +112,13 @@ rec {
   '';
 
   projectsAgent = pickProject ''
-    if ! tmux has-session -t "=$name" 2>/dev/null; then
-      tmux new-session -d -s "$name" -n agent agent
-    elif ! tmux list-windows -t "=$name" -F '#{window_name}' | grep -qx agent; then
-      tmux new-window -d -t "=$name:" -n agent agent
+    if tmux has-session -t "=$name" 2>/dev/null; then
+      window=$(tmux list-panes -s -t "=$name" -f '#{||:#{@agent},#{==:#{window_name},agent}}' -F '#{window_id}' | head -n1)
+      [ -n "$window" ] || window=$(tmux new-window -d -P -F '#{window_id}' -t "=$name:" -n agent agent)
+    else
+      window=$(tmux new-session -d -P -F '#{window_id}' -s "$name" -n agent agent)
     fi
-    exec ${term} tmux attach -t "=$name" ';' select-window -t "=$name:=agent"
+    exec ${term} tmux attach -t "=$name" ';' select-window -t "$window"
   '';
 
   notesAll = [
