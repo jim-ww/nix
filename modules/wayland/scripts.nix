@@ -325,7 +325,7 @@ rec {
     mkfifo "$fifo"
     exec 3<>"$fifo"
 
-    order=(rec mpd audio time battery)
+    order=(rec agents mpd audio time battery)
     declare -A blocks=()
 
     render() {
@@ -444,6 +444,25 @@ rec {
       done
     }
 
+    # tmux's socket is there in the user's shells, but not in the environment
+    # of systemd services.
+    export TMUX_TMPDIR="''${TMUX_TMPDIR:-''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}}"
+
+    agents_loop() {
+      local count text last=""
+      while true; do
+        count=$(${lib.getExe pkgs.tmux} list-panes -a -f '#{m/r:^(question|permission|blocked)$,#{@agent}}' -F x 2>/dev/null | wc -l)
+        text=""
+        [ "$count" -gt 0 ] && text="^fg(${base16.base08})$count waiting^fg(${base16.base05})"
+        if [ "$text" != "$last" ]; then
+          printf 'agents\t%s\n' "$text" >&3
+          last="$text"
+        fi
+        sleep 2
+      done
+    }
+
+    agents_loop &
     mpd_loop &
     audio_loop &
     time_loop &
