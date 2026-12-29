@@ -8,6 +8,15 @@ in
     enable = true;
     package = pkgs.gitMinimal;
     signing.format = "openpgp";
+    # refuse to push unsigned commits
+    hooks.pre-push = pkgs.writeShellScript "pre-push" ''
+      set -eo pipefail
+      while read -r _ sha _; do
+        [[ $sha =~ ^0+$ ]] && continue # branch deletion
+        unsigned+=$(git log --format='%G? %h %s' "$sha" --not --remotes | sed -n 's/^N /\n  /p')
+      done
+      [ -z "$unsigned" ] || { echo "unsigned commits:$unsigned" >&2; exit 1; }
+    '';
     ignores = [
       "CLAUDE.md"
       "CLAUDE.local.md"
