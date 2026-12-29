@@ -71,6 +71,11 @@
           resource = "go build *";
           effect = "allow";
         }
+        {
+          action = "external_directory";
+          resource = "$HOME/Projects/*";
+          effect = "ask";
+        }
         # {
         # action = "external_directory";
         # resource = "*";
