@@ -18,6 +18,12 @@ in
     startLimitIntervalSec = 0;
     # oneshot so postStart runs after pull/sync finished (sync would delete inkling2)
     serviceConfig.Type = lib.mkForce "oneshot";
+    # ollama.service Type=exec returns before the HTTP server is listening
+    preStart = ''
+      until ${lib.getExe ollama} list >/dev/null 2>&1; do
+        sleep 1
+      done
+    '';
     # gguf-derived stops include <|message_model|>/<|end_message|>, which end generation
     # before/after the thinking block -> empty reply. Create a variant with sane stops.
     postStart = ''
