@@ -124,7 +124,6 @@ let
 
   guiPreamble = mkGuiPreamble [
     "org.freedesktop.Notifications"
-    "org.freedesktop.portal.Desktop"
   ];
 
   mkBwrap =
@@ -257,7 +256,6 @@ let
 
     ${mkGuiPreamble [
       "org.freedesktop.Notifications"
-      "org.freedesktop.portal.Desktop"
       "org.freedesktop.ScreenSaver"
     ]}
 
