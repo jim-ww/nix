@@ -140,7 +140,6 @@
           packages =
             map (n: inputs.${n}.packages.${system}.default) [
               "nihongo"
-              "charshare"
               "itpec-sensei"
               "gtr"
               "anitui"
@@ -149,6 +148,7 @@
             ]
             ++ [
               (pkgs.callPackage ./pkgs/retoswap.nix { })
+              inputs.charshare.packages.${system}.tui
             ]
             ++ [
               stablePkgs.electrum
