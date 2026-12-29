@@ -242,11 +242,11 @@ let
       "set -x"
 
       "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
+      # wipe before starting services so no store can race with it
+      "${lib.getExe wl.cliphist} wipe"
       # graphical-session.target refuses manual start; bind a session target
       # to it so starting that pulls it in instead.
       "systemctl --user start --no-block dwl-session.target"
-
-      "cliphist wipe &"
       # (guardX "keepassxc" "${lib.getExe pkgs.keepassxc} --minimized")
       (guardF "${lib.getExe pkgs.lf} -server" "${lib.getExe pkgs.lf} -server")
       "${lib.getExe' fcitx5 "fcitx5"} -d --replace"
