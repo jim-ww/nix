@@ -1,0 +1,72 @@
+--- a/dwl.c
++++ b/dwl.c
+@@ -54,6 +54,7 @@
+ #include <wlr/types/wlr_scene.h>
+ #include <wlr/types/wlr_screencopy_v1.h>
+ #include <wlr/types/wlr_seat.h>
++#include <wlr/types/wlr_security_context_v1.h>
+ #include <wlr/types/wlr_server_decoration.h>
+ #include <wlr/types/wlr_session_lock_v1.h>
+ #include <wlr/types/wlr_single_pixel_buffer_v1.h>
+@@ -308,6 +309,7 @@
+ static void focusstack(const Arg *arg);
+ static Client *focustop(Monitor *m);
+ static void fullscreennotify(struct wl_listener *listener, void *data);
++static bool globalfilter(const struct wl_client *client, const struct wl_global *global, void *data);
+ static void gpureset(struct wl_listener *listener, void *data);
+ static void handlesig(int signo);
+ static void incnmaster(const Arg *arg);
+@@ -389,6 +391,7 @@
+ static struct wlr_renderer *drw;
+ static struct wlr_allocator *alloc;
+ static struct wlr_compositor *compositor;
++static struct wlr_security_context_manager_v1 *security_context_mgr;
+ static struct wlr_session *session;
+ 
+ static struct wlr_xdg_shell *xdg_shell;
+@@ -1645,6 +1648,36 @@
+ 	setfullscreen(c, client_wants_fullscreen(c));
+ }
+ 
++/* Clients connected through a security context only see these globals. */
++bool
++globalfilter(const struct wl_client *client, const struct wl_global *global, void *data)
++{
++	static const char *const allowed[] = {
++		"wl_compositor", "wl_subcompositor", "wl_shm", "wl_seat", "wl_output",
++		"wl_data_device_manager", "wl_drm", "zwp_linux_dmabuf_v1",
++		"wp_linux_drm_syncobj_manager_v1", "zwp_primary_selection_device_manager_v1",
++		"wp_viewporter", "wp_single_pixel_buffer_manager_v1",
++		"wp_fractional_scale_manager_v1", "wp_presentation", "wp_alpha_modifier_v1",
++		"wp_cursor_shape_manager_v1", "xdg_wm_base", "xdg_activation_v1",
++		"zxdg_output_manager_v1", "zxdg_decoration_manager_v1",
++		"org_kde_kwin_server_decoration_manager", "zwp_idle_inhibit_manager_v1",
++		"zwp_pointer_constraints_v1", "zwp_relative_pointer_manager_v1",
++		"zwp_text_input_manager_v3",
++	};
++	const char *name;
++	size_t i;
++
++	if (!wlr_security_context_manager_v1_lookup_client(security_context_mgr,
++			(struct wl_client *)client))
++		return true;
++
++	name = wl_global_get_interface(global)->name;
++	for (i = 0; i < LENGTH(allowed); i++)
++		if (!strcmp(name, allowed[i]))
++			return true;
++	return false;
++}
++
+ void
+ gpureset(struct wl_listener *listener, void *data)
+ {
+@@ -2679,6 +2712,8 @@
+ 	wlr_data_control_manager_v1_create(dpy);
+ 	wlr_ext_data_control_manager_v1_create(dpy, 1);
+ 	wlr_primary_selection_v1_device_manager_create(dpy);
++	security_context_mgr = wlr_security_context_manager_v1_create(dpy);
++	wl_display_set_global_filter(dpy, globalfilter, NULL);
+ 	wlr_viewporter_create(dpy);
+ 	wlr_single_pixel_buffer_manager_v1_create(dpy);
+ 	wlr_fractional_scale_manager_v1_create(dpy, 1);

@@ -331,6 +331,7 @@ in
       ./cursor-warp-focus.patch
       ./toggletouchpad.patch
       ./tiled-ignore-sizehints.patch
+      ./security-context.patch
     ]
     ++ lib.optionals effects [
       ./scenefx-unmap.patch
