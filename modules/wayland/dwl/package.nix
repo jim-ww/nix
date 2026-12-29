@@ -22,6 +22,7 @@ let
     notes
     notesAll
     projects
+    projectsAgent
     launcher
     audioOutputSelect
     screenlock
@@ -224,6 +225,7 @@ let
         { MODKEY,       XKB_KEY_x,          spawn,            ${cCmd notes} },
         { MODKEY|SHIFT, XKB_KEY_x,          spawn,            ${cCmd notesAll} },
         { MODKEY,       XKB_KEY_d,          spawn,            ${cCmd projects} },
+        { MODKEY|SHIFT, XKB_KEY_d,          spawn,            ${cCmd projectsAgent} },
         { MODKEY,       XKB_KEY_z,          spawn,            ${
           cCmd [
             term
