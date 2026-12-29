@@ -233,9 +233,12 @@ let
           "''${@:-bash}"
         STATUS=$?
         if ${pkgs.util-linux}/bin/flock -xn "$CWD_LOCKFD"; then
-          d="$TARGET"
+          rmdir "$TARGET" 2>/dev/null
+          d="$(dirname "$TARGET")"
+          # Removing a mountpoint detaches it in other sandboxes, so skip
+          # directories another sandbox holds locked.
           while [ "$d" != "$SANDBOX_BASE" ]; do
-            rmdir "$d" 2>/dev/null || break
+            ${pkgs.util-linux}/bin/flock -xn "$d" rmdir "$d" 2>/dev/null || break
             d="$(dirname "$d")"
           done
         fi
