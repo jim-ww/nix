@@ -93,6 +93,7 @@
         - test TUI apps with a tmux session, if needed
         - NixOS, sandboxed: $HOME may lack files I have outside the sandbox
         - never try to reading any secrets
+        - if I type '.' in chat that usually means to 'continue'
       '';
     };
   };
