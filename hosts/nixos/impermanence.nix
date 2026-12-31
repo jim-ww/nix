@@ -109,6 +109,7 @@
           ".local/share/Steam"
           ".local/share/Haveno-reto"
           ".local/share/opencode"
+          ".local/share/ytgo"
         ];
         files = [
           {

@@ -85,6 +85,10 @@
       url = "github:jim-ww/promptus";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    ytgo = {
+      url = "github:jim-ww/ytgo";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     {
@@ -145,6 +149,7 @@
               "anitui"
               "bdraw"
               "todo"
+              "ytgo"
             ]
             ++ [
               (pkgs.callPackage ./pkgs/retoswap.nix { })

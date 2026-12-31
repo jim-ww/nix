@@ -111,7 +111,6 @@ let
     static const Rule rules[] = {
         /* app_id             title       tags mask     isfloating   isterm   noswallow   monitor */
         { "foot",             NULL,       0,            0,           1,           0,          -1 },
-        { NULL,               "term-float", 0,            1,           -1 },
     };
 
     static const Layout layouts[] = {
@@ -197,7 +196,12 @@ let
 
         { MODKEY,       XKB_KEY_q,          spawn,            ${cCmd [ term ]} },
         { MODKEY|SHIFT, XKB_KEY_q,          spawn,            CMD("sh", "-c", "nix-shell -p st fish --run 'st fish'") },
-        { MODKEY,       XKB_KEY_y,          spawn,            CMD("foot", "--title=term-float") },
+        { MODKEY,       XKB_KEY_y,          spawn,            ${
+          cCmd [
+            term
+            "ytgo"
+          ]
+        } },
 
         ${lib.optionalString (translator != null) ''
           { MODKEY,       XKB_KEY_t,          spawn,            ${cCmd translator} },
