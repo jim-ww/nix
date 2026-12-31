@@ -326,7 +326,7 @@ rec {
     mkfifo "$fifo"
     exec 3<>"$fifo"
 
-    order=(rec agents mpd audio time battery)
+    order=(rec agents media audio time battery)
     declare -A blocks=()
 
     render() {
@@ -343,39 +343,34 @@ rec {
       ${lib.getExe dwlbPatched} -status all "$out"
     }
 
-    update_mpd() {
-      local full state_line song state symbol text=""
-      full=$(${lib.getExe pkgs.mpc} -f '[%artist% - %title%]|[FILE:%file%]' status 2>/dev/null)
-      # mpc only prints the song line when a track is actually loaded, so
-      # the [state] line isn't always on a fixed line number -- find it
-      # instead of assuming line 2 (otherwise, e.g. mid next/prev with no
-      # current track, we'd grab the volume/repeat/random line as "song").
-      state_line=$(printf '%s\n' "$full" | grep -n '^\[[a-z]*\]' | head -n1 | cut -d: -f1)
-      if [ -n "$state_line" ]; then
-        song=$(printf '%s\n' "$full" | sed -n "$((state_line - 1))p")
-      else
-        song=""
-      fi
-      case "$song" in
-        FILE:*) song="''${song#FILE:}"; song="''${song##*/}"; song="''${song%.*}" ;;
+    update_media() {
+      local state="$1" artist="$2" title="$3" url="$4" song symbol text=""
+      case "$state" in
+        Playing) symbol=$'\uf04b' ;;
+        Paused) symbol=$'\uf04c' ;;
+        *) printf 'media\t\n' >&3; return ;;
       esac
-      if [ -n "$song" ]; then
-        state=$(printf '%s\n' "$full" | sed -n "''${state_line}{s/.*\[\([a-z]*\)\].*/\1/p}")
-        case "$state" in
-          playing) symbol=$'\uf04b' ;;
-          paused) symbol=$'\uf04c' ;;
-          *) symbol=$'\uf04d' ;;
-        esac
-        [ "''${#song}" -gt 40 ] && song="''${song:0:39}…"
-        text="^lm(${lib.getExe pkgs.mpc} toggle)^mm(${lib.getExe pkgs.mpc} prev)^rm(${lib.getExe pkgs.mpc} next)$symbol $song^rm()^mm()^lm()"
+      if [ -z "$title" ]; then
+        title="''${url##*/}"
+        title="''${title%.*}"
       fi
-      printf 'mpd\t%s\n' "$text" >&3
+      song="''${artist:+$artist - }$title"
+      # titles can come from web pages; ^ starts a dwlb command, which could
+      # run anything on click.
+      song="''${song//[\^[:cntrl:]]/}"
+      [ "''${#song}" -gt 40 ] && song="''${song:0:39}…"
+      text="^lm(${lib.getExe pkgs.playerctl} play-pause)^mm(${lib.getExe pkgs.playerctl} previous)^rm(${lib.getExe pkgs.playerctl} next)$symbol $song^rm()^mm()^lm()"
+      printf 'media\t%s\n' "$text" >&3
     }
 
-    mpd_loop() {
+    media_loop() {
+      local sep=$'\x1f'
       while true; do
-        update_mpd
-        ${lib.getExe pkgs.mpc} idle player >/dev/null 2>&1 || sleep 5
+        ${lib.getExe pkgs.playerctl} -F metadata -f "{{status}}$sep{{artist}}$sep{{title}}$sep{{xesam:url}}" 2>/dev/null \
+          | while IFS="$sep" read -r state artist title url; do
+              update_media "$state" "$artist" "$title" "$url"
+            done
+        sleep 5
       done
     }
 
@@ -464,7 +459,7 @@ rec {
     }
 
     agents_loop &
-    mpd_loop &
+    media_loop &
     audio_loop &
     time_loop &
     battery_loop &
