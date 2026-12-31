@@ -189,9 +189,16 @@ let
     fi
   '';
 
-  guiPreamble = mkGuiPreamble [
-    "org.freedesktop.Notifications"
-  ];
+  guiPreamble =
+    mkGuiPreamble [
+      "org.freedesktop.Notifications"
+    ]
+    + ''
+      # Playback only, see pipewire.nix.
+      if [ -S "$RUNTIME_DIR/pulse/sandbox" ]; then
+        GUI_ARGS+=(--ro-bind "$RUNTIME_DIR/pulse/sandbox" "$RUNTIME_DIR/pulse/native")
+      fi
+    '';
 
   mkBwrap =
     {
