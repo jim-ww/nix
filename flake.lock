@@ -598,11 +598,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798625128,
-        "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
+        "lastModified": 1798734104,
+        "narHash": "sha256-EBfOTNraBMMW7TN1BMB571D4r5aC3E7eRLOfl+CaSck=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
+        "rev": "74d075d0d6b249101f52b7c9c2ad9f3967442931",
         "type": "github"
       },
       "original": {
@@ -714,11 +714,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796515720,
-        "narHash": "sha256-7oxKwaBgS6DFB9SiL2DZIN9G3hDamtENGT0H0zXyCXo=",
+        "lastModified": 1798726234,
+        "narHash": "sha256-raJQz7St2aJ/uTdaq5W9N2NvxRY5zFprBW2l8nmmsYs=",
         "owner": "jim-ww",
         "repo": "nihongo",
-        "rev": "fd4b9fda0675f0f35a5308dced429d44f965f265",
+        "rev": "306fdf59cc76e8293b2ae0033b1023c28fa5adc7",
         "type": "github"
       },
       "original": {
@@ -878,11 +878,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798720283,
-        "narHash": "sha256-C6NWB1IsQSweha+pfRm19jPUwWV5sbRiIEFqIbMEIWg=",
+        "lastModified": 1798736801,
+        "narHash": "sha256-7AusmUW6z3OYLsnbqZ42tvcHyeN6PUA9s1uyD1myHwc=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "99b82a5225a0c0d476b2c8b2fab2a011b2005c2e",
+        "rev": "c0a190cf2172f76b5c4a431b5225beac8da4d280",
         "type": "github"
       },
       "original": {
@@ -1330,11 +1330,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798650266,
-        "narHash": "sha256-bFldrPqwncF04hkyjntiM6rA/SAutVRksoCkyUYfy7Y=",
+        "lastModified": 1798734137,
+        "narHash": "sha256-suO5uMRwH+x1VtCd/hLYzRxkO3Kdku3JGoEgze8Dwvw=",
         "owner": "jim-ww",
         "repo": "vii",
-        "rev": "fd12bc2413d08dbfa361a56a7ac618663fcf800f",
+        "rev": "6f23305d7a98595d92cb535908bee58fe18b5fc0",
         "type": "github"
       },
       "original": {
@@ -1352,11 +1352,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798721966,
-        "narHash": "sha256-kCWQY3oHuj7JbMdN6uIrxf3lG2erB0qXXpEvkV+z5ug=",
+        "lastModified": 1798735739,
+        "narHash": "sha256-9GmvBBVVPRrBxOtoacdyFWZRAnW5Fk9e5vkp0YfMHwQ=",
         "owner": "jim-ww",
         "repo": "ytgo",
-        "rev": "2541d1cffab786fb77c27c361de56109ecbdb8db",
+        "rev": "8362a0969fac11358f95f32e0784f6eea479d228",
         "type": "github"
       },
       "original": {
