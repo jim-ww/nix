@@ -198,6 +198,10 @@ let
       if [ -S "$RUNTIME_DIR/pulse/sandbox" ]; then
         GUI_ARGS+=(--ro-bind "$RUNTIME_DIR/pulse/sandbox" "$RUNTIME_DIR/pulse/native")
       fi
+
+      # Images pasted into agent panes, see agent.nix.
+      mkdir -p "$RUNTIME_DIR/agent-clipboard"
+      GUI_ARGS+=(--ro-bind "$RUNTIME_DIR/agent-clipboard" "$RUNTIME_DIR/agent-clipboard")
     '';
 
   mkBwrap =
