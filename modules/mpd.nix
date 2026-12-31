@@ -15,6 +15,10 @@
     '';
   };
 
+  services.mpd-mpris.enable = true;
+  # keepalive interval, must stay below mpd's connection_timeout
+  systemd.user.services.mpd-mpris.Service.Environment = [ "MPD_TIMEOUT=3" ];
+
   services.mpdscribble = {
     enable = true;
     endpoints."last.fm" = {

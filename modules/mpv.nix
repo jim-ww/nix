@@ -14,6 +14,10 @@
       ...
     }:
     {
+      # in the config dir, so that unwrapped mpv (e.g. the one in ytgo) loads it too
+      xdg.configFile."mpv/scripts/mpris.so".source =
+        "${pkgs.mpvScripts.mpris}/share/mpv/scripts/mpris.so";
+
       programs.mpv = {
         enable = true;
         scripts = with pkgs.mpvScripts; [
