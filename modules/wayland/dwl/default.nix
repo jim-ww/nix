@@ -49,6 +49,7 @@ let
       wf-recorder
       libnotify
       mpc
+      playerctl
       swaybg
       brightnessctl
       pamixer
@@ -339,6 +340,9 @@ in
     { pkgs, lib, ... }:
     {
       systemd.user.services = mkSessionServices wl;
+
+      # makes playerctl target the most recently active player
+      services.playerctld.enable = true;
 
       systemd.user.targets."dwl-session" = {
         Unit = {

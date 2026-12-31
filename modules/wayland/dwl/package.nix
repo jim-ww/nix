@@ -256,10 +256,10 @@ let
         { LOCKED, XKB_KEY_XF86AudioLowerVolume,  spawn,       ${cCmd volumeDown} },
         { LOCKED, XKB_KEY_XF86AudioMute,         spawn,       ${cCmd volumeMute} },
 
-        { LOCKED, XKB_KEY_XF86AudioPlay,         spawn,       CMD("mpc", "toggle") },
-        { LOCKED, XKB_KEY_XF86AudioPause,        spawn,       CMD("mpc", "pause") },
-        { LOCKED, XKB_KEY_XF86AudioNext,         spawn,       CMD("mpc", "next") },
-        { LOCKED, XKB_KEY_XF86AudioPrev,         spawn,       CMD("mpc", "prev") },
+        { LOCKED, XKB_KEY_XF86AudioPlay,         spawn,       CMD("playerctl", "play-pause") },
+        { LOCKED, XKB_KEY_XF86AudioPause,        spawn,       CMD("playerctl", "pause") },
+        { LOCKED, XKB_KEY_XF86AudioNext,         spawn,       CMD("playerctl", "next") },
+        { LOCKED, XKB_KEY_XF86AudioPrev,         spawn,       CMD("playerctl", "previous") },
 
         { LOCKED, XKB_KEY_XF86MonBrightnessUp,   spawn,       ${cCmd brightnessUp} },
         { LOCKED, XKB_KEY_XF86MonBrightnessDown, spawn,       ${cCmd brightnessDown} },
