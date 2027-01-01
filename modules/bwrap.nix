@@ -152,6 +152,16 @@ let
     SUnreclaim:            0 kB
   '';
 
+  # Opt out of telemetry, and keep the git user, branch, status and recent
+  # commits out of Claude's context.
+  privacyEnv = {
+    DO_NOT_TRACK = "1";
+    DISABLE_TELEMETRY = "1";
+    DISABLE_ERROR_REPORTING = "1";
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+    CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS = "1";
+  };
+
   # Sets STATE_DIR, with files to bind into the sandbox, and PROC_ARGS, which
   # hide what /proc tells about the host. IDs are new on every start.
   hidePreamble = ''
@@ -265,6 +275,13 @@ let
     "XDG_CACHE_HOME"
     "$HOME/.cache"
   ]
+  ++ pkgs.lib.concatLists (
+    pkgs.lib.mapAttrsToList (name: value: [
+      "--setenv"
+      name
+      value
+    ]) privacyEnv
+  )
   ++ etcArgs;
 
   homeBinds = [
