@@ -10,6 +10,10 @@ let
   # Mapped by pasta to the host resolver, which only listens on loopback.
   dnsAddr = "169.254.1.1";
 
+  # Name and home the sandbox reports; neither is the host's.
+  sandboxUser = "user";
+  sandboxHome = "/home/${sandboxUser}";
+
   resolvConf = pkgs.writeText "sandbox-resolv.conf" ''
     nameserver ${dnsAddr}
     options edns0
@@ -79,12 +83,9 @@ let
     "man_db.conf"
     "nix"
     "pki/tls"
-    "profile"
-    "profiles"
     "protocols"
     "rpc"
     "services"
-    "set-environment"
     "ssl"
     "terminfo"
     "zoneinfo"
@@ -96,6 +97,14 @@ let
     "hosts" = "127.0.0.1 localhost\n::1 localhost\n";
     "nsswitch.conf" = "passwd: files\ngroup: files\nshadow: files\nhosts: files dns\n";
     "os-release" = "ID=nixos\nNAME=NixOS\nPRETTY_NAME=NixOS\n";
+    # The host's sources the store copy of set-environment, with every
+    # exported setting.
+    "profile" = ''
+      if [ -n "''${__ETC_PROFILE_SOURCED-}" ]; then return; fi
+      __ETC_PROFILE_SOURCED=1
+      export __ETC_PROFILE_DONE=1
+      if [ -n "''${BASH_VERSION-}" ]; then . /etc/bashrc; fi
+    '';
   };
 
   etcArgs = [
@@ -118,6 +127,9 @@ let
     "--ro-bind"
     "${resolvConf}"
     "/etc/resolv.conf"
+    "--ro-bind-try"
+    "/etc/static/profiles/per-user/${config.user}"
+    "/etc/profiles/per-user/${sandboxUser}"
     "--ro-bind"
     "$STATE_DIR/passwd"
     "/etc/passwd"
@@ -171,7 +183,7 @@ let
     cat /proc/sys/kernel/random/uuid >"$STATE_DIR/boot_id"
     printf '%s\n' \
       "root:x:0:0::/root:/run/current-system/sw/bin/nologin" \
-      "$USER:x:$(id -u):$(id -g)::$HOME:/run/current-system/sw/bin/bash" \
+      "${sandboxUser}:x:$(id -u):$(id -g)::${sandboxHome}:/run/current-system/sw/bin/bash" \
       "nobody:x:65534:65534::/var/empty:/run/current-system/sw/bin/nologin" >"$STATE_DIR/passwd"
     printf '%s\n' "root:x:0:" "users:x:$(id -g):" "nogroup:x:65534:" >"$STATE_DIR/group"
     sed -E \
@@ -182,11 +194,13 @@ let
       -e 's/^(cpu MHz\s*: ).*/\12000.000/' \
       -e 's/^(bogomips\s*: ).*/\14000.00/' \
       /proc/cpuinfo >"$STATE_DIR/cpuinfo"
+    echo core >"$STATE_DIR/core_pattern"
     : >"$STATE_DIR/empty"
 
     PROC_ARGS=(
       --ro-bind "$STATE_DIR/boot_id" /proc/sys/kernel/random/boot_id
       --ro-bind "$STATE_DIR/cpuinfo" /proc/cpuinfo
+      --ro-bind "$STATE_DIR/core_pattern" /proc/sys/kernel/core_pattern
       --ro-bind ${meminfo} /proc/meminfo
     )
     for f in buddyinfo cmdline config.gz consoles crypto devices diskstats fb interrupts iomem \
@@ -252,19 +266,34 @@ let
     "localhost"
     "--setenv"
     "PATH"
-    "${pkgs.gitMinimal}/bin:/etc/profiles/per-user/${config.user}/bin:/run/current-system/sw/bin:/usr/bin:/usr/sbin"
+    "${pkgs.gitMinimal}/bin:/etc/profiles/per-user/${sandboxUser}/bin:/run/current-system/sw/bin:/usr/bin:/usr/sbin"
     "--setenv"
     "HOME"
-    "$HOME"
+    "${sandboxHome}"
     "--setenv"
     "USER"
-    "$USER"
+    "${sandboxUser}"
+    "--setenv"
+    "LOGNAME"
+    "${sandboxUser}"
+    "--setenv"
+    "SHELL"
+    "/run/current-system/sw/bin/bash"
     "--setenv"
     "TERM"
-    "$TERM"
+    "xterm-256color"
     "--setenv"
     "LANG"
     "en_US.UTF-8"
+    "--setenv"
+    "LOCALE_ARCHIVE"
+    "/run/current-system/sw/lib/locale/locale-archive"
+    "--setenv"
+    "TZDIR"
+    "/etc/zoneinfo"
+    "--setenv"
+    "TERMINFO_DIRS"
+    "/etc/terminfo"
     "--setenv"
     "EDITOR"
     "${config.editor}"
@@ -273,7 +302,7 @@ let
     "${config.editor}"
     "--setenv"
     "XDG_CACHE_HOME"
-    "$HOME/.cache"
+    "${sandboxHome}/.cache"
   ]
   ++ pkgs.lib.concatLists (
     pkgs.lib.mapAttrsToList (name: value: [
@@ -285,19 +314,16 @@ let
   ++ etcArgs;
 
   homeBinds = [
-    ''--bind "$HOME/.cache/sandbox" "$HOME"''
-    ''--bind "/state$HOME/.claude" "$HOME/.claude"''
-    ''--bind "/state$HOME/.claude.json" "$HOME/.claude.json"''
-    ''--bind "/persistent$HOME/.local/share/itpec-sensei" "$HOME/.local/share/itpec-sensei"''
-    ''--ro-bind-try "$HOME/.config/git" "$HOME/.config/git"''
-    ''--ro-bind-try "$HOME/.config/jj/config.toml" "$HOME/.config/jj/config.toml"''
-    ''--ro-bind-try "$HOME/.config/jj/conf.d" "$HOME/.config/jj/conf.d"''
-    ''--ro-bind-try "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/opencode.json"''
-    ''--ro-bind-try "$HOME/.config/opencode/cli.json" "$HOME/.config/opencode/cli.json"''
-    ''--dir "$HOME/.local/share/gnupg"''
-    ''--ro-bind-try "$HOME/.bashrc" "$HOME/.bashrc"''
-    ''--ro-bind-try "$HOME/.profile" "$HOME/.profile"''
-    ''--ro-bind-try "$HOME/.bash_profile" "$HOME/.bash_profile"''
+    ''--bind "$HOME/.cache/sandbox" "${sandboxHome}"''
+    ''--bind "/state$HOME/.claude" "${sandboxHome}/.claude"''
+    ''--bind "/state$HOME/.claude.json" "${sandboxHome}/.claude.json"''
+    ''--bind "/persistent$HOME/.local/share/itpec-sensei" "${sandboxHome}/.local/share/itpec-sensei"''
+    ''--ro-bind-try "$HOME/.config/git" "${sandboxHome}/.config/git"''
+    ''--ro-bind-try "$HOME/.config/jj/config.toml" "${sandboxHome}/.config/jj/config.toml"''
+    ''--ro-bind-try "$HOME/.config/jj/conf.d" "${sandboxHome}/.config/jj/conf.d"''
+    ''--ro-bind-try "$HOME/.config/opencode/opencode.json" "${sandboxHome}/.config/opencode/opencode.json"''
+    ''--ro-bind-try "$HOME/.config/opencode/cli.json" "${sandboxHome}/.config/opencode/cli.json"''
+    ''--dir "${sandboxHome}/.local/share/gnupg"''
   ];
 
   wlSandboxSocket =
@@ -401,8 +427,8 @@ let
           ${bindsStr} \
           "''${PROC_ARGS[@]}" \
           "''${GUI_ARGS[@]}" \
-          --bind "$PWD" "$HOME/$CWDPATH" \
-          --chdir "$HOME/$CWDPATH" \
+          --bind "$PWD" "${sandboxHome}/$CWDPATH" \
+          --chdir "${sandboxHome}/$CWDPATH" \
           >"$STATE_DIR/args"
         ${netWrapper} ${runBwrap} "$STATE_DIR/args" "''${@:-bash}"
         STATUS=$?
