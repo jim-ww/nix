@@ -134,6 +134,24 @@ let
     "/etc"
   ];
 
+  # Same on every machine: 16 GiB, half of it available.
+  meminfo = pkgs.writeText "sandbox-meminfo" ''
+    MemTotal:       16777216 kB
+    MemFree:         4194304 kB
+    MemAvailable:    8388608 kB
+    Buffers:               0 kB
+    Cached:          4194304 kB
+    SwapCached:            0 kB
+    Active:          4194304 kB
+    Inactive:        4194304 kB
+    SwapTotal:             0 kB
+    SwapFree:              0 kB
+    Shmem:                 0 kB
+    Slab:                  0 kB
+    SReclaimable:          0 kB
+    SUnreclaim:            0 kB
+  '';
+
   # Sets STATE_DIR, with files to bind into the sandbox, and PROC_ARGS, which
   # hide what /proc tells about the host. IDs are new on every start.
   hidePreamble = ''
@@ -149,6 +167,8 @@ let
     sed -E \
       -e 's/^(model name\s*: ).*/\1x86_64 CPU/' \
       -e 's/^(microcode\s*: ).*/\10x0/' \
+      -e 's/^((model|stepping)\s*: ).*/\10/' \
+      -e 's/^(cache size\s*: ).*/\11024 KB/' \
       -e 's/^(cpu MHz\s*: ).*/\12000.000/' \
       -e 's/^(bogomips\s*: ).*/\14000.00/' \
       /proc/cpuinfo >"$STATE_DIR/cpuinfo"
@@ -157,8 +177,10 @@ let
     PROC_ARGS=(
       --ro-bind "$STATE_DIR/boot_id" /proc/sys/kernel/random/boot_id
       --ro-bind "$STATE_DIR/cpuinfo" /proc/cpuinfo
+      --ro-bind ${meminfo} /proc/meminfo
     )
-    for f in cmdline devices diskstats fb interrupts iomem ioports misc modules partitions swaps; do
+    for f in buddyinfo cmdline config.gz consoles crypto devices diskstats fb interrupts iomem \
+      ioports misc modules pagetypeinfo partitions schedstat softirqs swaps vmstat zoneinfo; do
       [ -e "/proc/$f" ] && PROC_ARGS+=(--ro-bind "$STATE_DIR/empty" "/proc/$f")
     done
     for d in acpi asound bus driver fs irq scsi; do
@@ -232,7 +254,7 @@ let
     "$TERM"
     "--setenv"
     "LANG"
-    "$LANG"
+    "en_US.UTF-8"
     "--setenv"
     "EDITOR"
     "${config.editor}"
