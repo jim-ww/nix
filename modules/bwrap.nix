@@ -45,25 +45,144 @@ let
       --tcp-ns none --udp-ns none \
       --host-lo-to-ns-lo \
       -- ${pkgs.runtimeShell} -c \
-      '${pkgs.nftables}/bin/nft -f ${netRules} && exec "$@"' sh "$@"
+      '${pkgs.nftables}/bin/nft -f ${netRules} && exec ${fakeUptime} "$@"' sh "$@"
+  '';
+
+  # Uptime and boot time identify a machine across sandboxes, so shift them by
+  # up to 60 days. Needs CAP_SYS_TIME in the current user namespace.
+  fakeUptime = pkgs.writeShellScript "fake-uptime" ''
+    exec ${pkgs.util-linux}/bin/unshare --time \
+      --boottime "$((RANDOM * 158 + RANDOM % 158))" -- "$@"
+  '';
+
+  noNet = pkgs.writeShellScript "no-net" ''
+    exec ${pkgs.util-linux}/bin/unshare --map-root-user ${fakeUptime} "$@"
+  '';
+
+  # Arguments are read from a file, as /proc/1/cmdline is visible inside.
+  runBwrap = pkgs.writeShellScript "run-bwrap" ''
+    args="$1"
+    shift
+    exec ${pkgs.bubblewrap}/bin/bwrap --args 3 -- "$@" 3<"$args"
+  '';
+
+  # The only files from the host's /etc that are visible. Taken from
+  # /etc/static, since links in /etc point there.
+  etcFiles = [
+    "alsa"
+    "bash_logout"
+    "bashrc"
+    "fonts"
+    "gai.conf"
+    "host.conf"
+    "inputrc"
+    "man_db.conf"
+    "nix"
+    "pki/tls"
+    "profile"
+    "profiles"
+    "protocols"
+    "rpc"
+    "services"
+    "set-environment"
+    "ssl"
+    "terminfo"
+    "zoneinfo"
+  ];
+
+  fakeEtc = {
+    "NIXOS" = "";
+    "hostname" = "localhost\n";
+    "hosts" = "127.0.0.1 localhost\n::1 localhost\n";
+    "nsswitch.conf" = "passwd: files\ngroup: files\nshadow: files\nhosts: files dns\n";
+    "os-release" = "ID=nixos\nNAME=NixOS\nPRETTY_NAME=NixOS\n";
+  };
+
+  etcArgs = [
+    "--tmpfs"
+    "/etc"
+  ]
+  ++ pkgs.lib.concatMap (f: [
+    "--ro-bind-try"
+    "/etc/static/${f}"
+    "/etc/${f}"
+  ]) etcFiles
+  ++ pkgs.lib.concatLists (
+    pkgs.lib.mapAttrsToList (name: text: [
+      "--ro-bind"
+      "${pkgs.writeText "sandbox-${name}" text}"
+      "/etc/${name}"
+    ]) fakeEtc
+  )
+  ++ [
+    "--ro-bind"
+    "${resolvConf}"
+    "/etc/resolv.conf"
+    "--ro-bind"
+    "$STATE_DIR/passwd"
+    "/etc/passwd"
+    "--ro-bind"
+    "$STATE_DIR/group"
+    "/etc/group"
+    "--ro-bind"
+    "$STATE_DIR/machine-id"
+    "/etc/machine-id"
+    "--symlink"
+    "/etc/zoneinfo/UTC"
+    "/etc/localtime"
+    "--remount-ro"
+    "/etc"
+  ];
+
+  # Sets STATE_DIR, with files to bind into the sandbox, and PROC_ARGS, which
+  # hide what /proc tells about the host. IDs are new on every start.
+  hidePreamble = ''
+    STATE_DIR="$(mktemp -d "''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bwrap-XXXXXX")"
+    trap 'rm -rf "$STATE_DIR"' EXIT
+    tr -d '-' </proc/sys/kernel/random/uuid >"$STATE_DIR/machine-id"
+    cat /proc/sys/kernel/random/uuid >"$STATE_DIR/boot_id"
+    printf '%s\n' \
+      "root:x:0:0::/root:/run/current-system/sw/bin/nologin" \
+      "$USER:x:$(id -u):$(id -g)::$HOME:/run/current-system/sw/bin/bash" \
+      "nobody:x:65534:65534::/var/empty:/run/current-system/sw/bin/nologin" >"$STATE_DIR/passwd"
+    printf '%s\n' "root:x:0:" "users:x:$(id -g):" "nogroup:x:65534:" >"$STATE_DIR/group"
+    sed -E \
+      -e 's/^(model name\s*: ).*/\1x86_64 CPU/' \
+      -e 's/^(microcode\s*: ).*/\10x0/' \
+      -e 's/^(cpu MHz\s*: ).*/\12000.000/' \
+      -e 's/^(bogomips\s*: ).*/\14000.00/' \
+      /proc/cpuinfo >"$STATE_DIR/cpuinfo"
+    : >"$STATE_DIR/empty"
+
+    PROC_ARGS=(
+      --ro-bind "$STATE_DIR/boot_id" /proc/sys/kernel/random/boot_id
+      --ro-bind "$STATE_DIR/cpuinfo" /proc/cpuinfo
+    )
+    for f in cmdline devices diskstats fb interrupts iomem ioports misc modules partitions swaps; do
+      [ -e "/proc/$f" ] && PROC_ARGS+=(--ro-bind "$STATE_DIR/empty" "/proc/$f")
+    done
+    for d in acpi asound bus driver fs irq scsi; do
+      [ -d "/proc/$d" ] && PROC_ARGS+=(--tmpfs "/proc/$d" --remount-ro "/proc/$d")
+    done
   '';
 
   baseArgs = [
+    "--clearenv"
     "--ro-bind"
     "/usr"
     "/usr"
     "--ro-bind"
-    "/nix"
-    "/nix"
+    "/nix/store"
+    "/nix/store"
+    "--ro-bind-try"
+    "/nix/var/nix/daemon-socket"
+    "/nix/var/nix/daemon-socket"
+    "--setenv"
+    "NIX_REMOTE"
+    "daemon"
     "--ro-bind"
-    "/etc"
-    "/etc"
-    "--ro-bind"
-    "/run/current-system"
-    "/run/current-system"
-    "--ro-bind"
-    "${resolvConf}"
-    "/run/systemd/resolve/stub-resolv.conf"
+    "/run/current-system/sw"
+    "/run/current-system/sw"
     "--symlink"
     "/usr/lib"
     "/lib"
@@ -98,8 +217,7 @@ let
     "--cap-drop"
     "ALL"
     "--hostname"
-    "sandbox"
-    "--clearenv"
+    "localhost"
     "--setenv"
     "PATH"
     "${pkgs.gitMinimal}/bin:/etc/profiles/per-user/${config.user}/bin:/run/current-system/sw/bin:/usr/bin:/usr/sbin"
@@ -124,7 +242,8 @@ let
     "--setenv"
     "XDG_CACHE_HOME"
     "$HOME/.cache"
-  ];
+  ]
+  ++ etcArgs;
 
   homeBinds = [
     ''--bind "$HOME/.cache/sandbox" "$HOME"''
@@ -163,6 +282,7 @@ let
       '';
 
   mkGuiPreamble = talk: ''
+    ${hidePreamble}
     RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     WAYLAND_SOCK="$RUNTIME_DIR/bwrap-wayland-$$"
     DBUS_PROXY_SOCKET="$RUNTIME_DIR/bwrap-dbus-$$"
@@ -177,7 +297,7 @@ let
       ${pkgs.lib.getExe wlSandboxSocket} "$WAYLAND_SOCK" &
       WAYLAND_PID=$!
     fi
-    trap 'kill "$DBUS_PROXY_PID" $WAYLAND_PID 2>/dev/null; rm -f "$DBUS_PROXY_SOCKET" "$WAYLAND_SOCK"' EXIT
+    trap 'kill "$DBUS_PROXY_PID" $WAYLAND_PID 2>/dev/null; rm -rf "$DBUS_PROXY_SOCKET" "$WAYLAND_SOCK" "$STATE_DIR"' EXIT
     for _ in $(seq 1 50); do [ -S "$DBUS_PROXY_SOCKET" ] && break; sleep 0.1; done
     while [ -n "$WAYLAND_PID" ] && [ ! -S "$WAYLAND_SOCK" ] && kill -0 "$WAYLAND_PID" 2>/dev/null; do sleep 0.02; done
 
@@ -217,7 +337,7 @@ let
       args = baseArgs ++ (if net then [ "--share-net" ] else [ ]);
       argsStr = builtins.concatStringsSep " " (map (a: "\"${a}\"") args);
       bindsStr = builtins.concatStringsSep " \\\n      " homeBinds;
-      netWrapper = pkgs.lib.optionalString net "${publicNet} ";
+      netWrapper = if net then publicNet else noNet;
     in
     if cwdBind then
       pkgs.writeShellScriptBin name ''
@@ -237,14 +357,15 @@ let
         exec {CWD_LOCKFD}<"$TARGET"
         ${pkgs.util-linux}/bin/flock -s "$CWD_LOCKFD"
         ${guiPreamble}
-        ${netWrapper}${pkgs.bubblewrap}/bin/bwrap \
+        printf '%s\0' \
           ${argsStr} \
           ${bindsStr} \
+          "''${PROC_ARGS[@]}" \
           "''${GUI_ARGS[@]}" \
           --bind "$PWD" "$HOME/$CWDPATH" \
           --chdir "$HOME/$CWDPATH" \
-          -- \
-          "''${@:-bash}"
+          >"$STATE_DIR/args"
+        ${netWrapper} ${runBwrap} "$STATE_DIR/args" "''${@:-bash}"
         STATUS=$?
         if ${pkgs.util-linux}/bin/flock -xn "$CWD_LOCKFD"; then
           rmdir "$TARGET" 2>/dev/null
@@ -262,13 +383,14 @@ let
       pkgs.writeShellScriptBin name ''
         mkdir -p "$HOME/.cache/sandbox"
         ${guiPreamble}
-        ${netWrapper}${pkgs.bubblewrap}/bin/bwrap \
+        printf '%s\0' \
           ${argsStr} \
           ${bindsStr} \
+          "''${PROC_ARGS[@]}" \
           "''${GUI_ARGS[@]}" \
           --chdir "$HOME" \
-          -- \
-          "''${@:-bash}"
+          >"$STATE_DIR/args"
+        ${netWrapper} ${runBwrap} "$STATE_DIR/args" "''${@:-bash}"
       '';
 
   # Ephemeral-home sandbox: $HOME is disk-backed under ~/.cache/sandbox, no
@@ -344,7 +466,15 @@ let
       "org.freedesktop.ScreenSaver"
     ]}
 
-    EXTRA_ARGS=()
+    # Games need to see the hardware, so only hide what identifies the machine.
+    EXTRA_ARGS=(
+      --ro-bind "$STATE_DIR/machine-id" /etc/machine-id
+      --ro-bind "$STATE_DIR/boot_id" /proc/sys/kernel/random/boot_id
+      --ro-bind "$STATE_DIR/empty" /proc/cmdline
+    )
+    if [ -d /sys/devices/virtual/dmi ]; then
+      EXTRA_ARGS+=(--tmpfs /sys/devices/virtual/dmi)
+    fi
     if [ -d /tmp/.X11-unix ]; then
       EXTRA_ARGS+=(--ro-bind /tmp/.X11-unix /tmp/.X11-unix --setenv DISPLAY "''${DISPLAY:-:0}")
     fi
@@ -409,7 +539,7 @@ let
       --unshare-cgroup-try \
       --die-with-parent \
       --new-session \
-      --hostname sandbox \
+      --hostname localhost \
       --clearenv \
       --setenv PATH "/etc/profiles/per-user/${config.user}/bin:/run/current-system/sw/bin:/usr/bin" \
       --setenv HOME "$HOME" \
