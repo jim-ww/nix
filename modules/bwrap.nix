@@ -33,10 +33,13 @@ let
 
   # Runs a command in a network namespace that reaches the internet, but not
   # the host, LAN or tailnet. Ports it listens on are available on the host's
-  # loopback. IPv6 is off, since LAN hosts have global addresses there.
+  # loopback. IPv6 is off, since LAN hosts have global addresses there. Without
+  # explicit addresses, pasta copies the host's LAN address, interface name and
+  # the router's MAC address.
   publicNet = pkgs.writeShellScript "public-net" ''
     exec ${pkgs.passt}/bin/pasta \
       --quiet --config-net --ipv4-only --no-map-gw \
+      --address 10.0.2.15 --netmask 24 --gateway 10.0.2.2 --ns-ifname eth0 \
       --dns-forward ${dnsAddr} \
       --tcp-ports 127.0.0.1/auto --udp-ports none \
       --tcp-ns none --udp-ns none \
